@@ -15,28 +15,57 @@
             type="file"
             multiple
             accept="image/jpeg,image/png,video/mp4"
-            required
             @change="handleFileSelection"
             class="w-full text-sm text-surface-600 dark:text-surface-300 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-brand-50 dark:file:bg-brand-500/15 file:text-brand-600 dark:file:text-brand-300 hover:file:bg-brand-100 dark:hover:file:bg-brand-500/25 transition"
           />
         </div>
 
-        <div v-if="files.length > 0" class="space-y-3 pt-2">
+        <div v-if="files.length > 0" class="space-y-3 pt-2 max-h-[55vh] overflow-y-auto pr-1">
           <h4 class="text-xs font-semibold uppercase tracking-wider text-surface-500 dark:text-surface-400">
             Defina o Alias de Cada Mídia (Obrigatório)
           </h4>
-          <div v-for="(_, index) in files" :key="index" class="p-3 bg-surface-100/80 dark:bg-surface-900/75 rounded-xl border border-surface-200 dark:border-surface-700/80 space-y-1">
-            <div class="flex items-center justify-between text-xs text-surface-700 dark:text-surface-200">
-              <span class="font-medium truncate max-w-[200px]">{{ files[index].name }}</span>
-              <span class="text-surface-500 dark:text-surface-400">{{ (files[index].size / 1024).toFixed(1) }} KB</span>
+          <div v-for="(file, index) in files" :key="previews[index]" class="p-3 bg-surface-100/80 dark:bg-surface-900/75 rounded-xl border border-surface-200 dark:border-surface-700/80 flex gap-3">
+            <!-- Prévia local do arquivo (nada é enviado antes de confirmar) -->
+            <div class="relative w-20 h-20 rounded-lg overflow-hidden bg-surface-200 dark:bg-surface-900 shrink-0">
+              <video
+                v-if="file.type.startsWith('video/')"
+                :src="`${previews[index]}#t=0.1`"
+                muted
+                playsinline
+                preload="metadata"
+                class="w-full h-full object-cover"
+              ></video>
+              <img v-else :src="previews[index]" :alt="file.name" class="w-full h-full object-cover" />
+              <span v-if="file.type.startsWith('video/')" class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <span class="w-7 h-7 rounded-full bg-surface-950/60 text-white flex items-center justify-center">
+                  <Play class="w-3.5 h-3.5 ml-0.5" fill="currentColor" />
+                </span>
+              </span>
             </div>
-            <input
+
+            <div class="flex-1 min-w-0 space-y-1.5">
+              <div class="flex items-center justify-between gap-2 text-xs text-surface-700 dark:text-surface-200">
+                <span class="font-medium truncate" :title="file.name">{{ file.name }}</span>
+                <div class="flex items-center gap-1 shrink-0">
+                  <span class="text-surface-500 dark:text-surface-400">{{ formatBytes(file.size) }}</span>
+                  <button
+                    type="button"
+                    @click="removeFile(index)"
+                    class="p-1 rounded-md text-surface-400 hover:text-red-600 hover:bg-red-50 dark:hover:text-red-400 dark:hover:bg-red-500/10 transition"
+                    title="Remover da lista"
+                  >
+                    <X class="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+              <input
               v-model="aliases[index]"
               type="text"
               required
               placeholder="Ex: banner-promocional-instagram"
               class="w-full px-3 py-1.5 rounded-lg border border-surface-300 dark:border-surface-600 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-200 dark:focus:ring-brand-500/25 outline-none text-xs bg-surface-50 dark:bg-surface-950/60 text-surface-800 dark:text-surface-100 placeholder:text-surface-400 dark:placeholder:text-surface-500"
             />
+            </div>
           </div>
         </div>
 
@@ -59,32 +88,62 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch, onBeforeUnmount } from 'vue'
 import { useModals } from '@/composables/useModals'
 import { useMedia } from '@/composables/useMedia'
-import { X, Upload } from '@lucide/vue'
+import { formatBytes } from '@/utils/format'
+import { X, Upload, Play } from '@lucide/vue'
 
 const { uploadMediaModalOpen, closeUploadMediaModal } = useModals()
 const { uploadFiles, isLoading } = useMedia()
 
 const files = ref<File[]>([])
 const aliases = ref<string[]>([])
+// URLs locais (blob:) das prévias; liberadas ao trocar, remover ou fechar
+const previews = ref<string[]>([])
 
+function releasePreviews() {
+  previews.value.forEach(url => URL.revokeObjectURL(url))
+  previews.value = []
+}
+
+function resetSelection() {
+  releasePreviews()
+  files.value = []
+  aliases.value = []
+}
+
+function toAlias(name: string): string {
+  return name.replace(/\.[^/.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '-').toLowerCase()
+}
+
+// Novos arquivos entram no fim da lista (dá para escolher em mais de uma vez)
 function handleFileSelection(event: Event) {
   const target = event.target as HTMLInputElement
   if (!target.files) return
-
   const selected = Array.from(target.files)
-  files.value = selected
-  aliases.value = selected.map(f => f.name.replace(/\.[^/.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '-').toLowerCase())
+  files.value = [...files.value, ...selected]
+  aliases.value = [...aliases.value, ...selected.map(f => toAlias(f.name))]
+  previews.value = [...previews.value, ...selected.map(f => URL.createObjectURL(f))]
+  // Permite escolher o mesmo arquivo de novo depois de removê-lo
+  target.value = ''
 }
+
+function removeFile(index: number) {
+  URL.revokeObjectURL(previews.value[index])
+  files.value.splice(index, 1)
+  aliases.value.splice(index, 1)
+  previews.value.splice(index, 1)
+}
+
+watch(uploadMediaModalOpen, (open) => { if (!open) resetSelection() })
+onBeforeUnmount(releasePreviews)
 
 async function handleSubmit() {
   if (files.value.length === 0) return
   try {
     await uploadFiles(files.value, aliases.value)
-    files.value = []
-    aliases.value = []
+    resetSelection()
     closeUploadMediaModal()
   } catch {}
 }

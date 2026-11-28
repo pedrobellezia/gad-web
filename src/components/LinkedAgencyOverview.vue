@@ -23,26 +23,14 @@
 
     <!-- Membros da agência: só foto e nome -->
     <div :class="['grid grid-cols-1 gap-4', groups.length === 3 ? 'lg:grid-cols-3' : 'md:grid-cols-2']">
-      <section
+      <MemberGroupCard
         v-for="group in groups"
         :key="group.key"
-        class="bg-surface-50 dark:bg-surface-800/85 rounded-2xl border border-surface-200 dark:border-surface-700/80 p-5 shadow-xs dark:shadow-card-dark"
-      >
-        <div class="flex items-center justify-between mb-4">
-          <h4 class="text-xs font-semibold uppercase tracking-wider text-surface-500 dark:text-surface-400">{{ group.title }}</h4>
-          <span class="text-xs px-2 py-0.5 rounded-full bg-surface-200/80 dark:bg-surface-700 text-surface-700 dark:text-surface-200 font-semibold">
-            {{ group.members.length }}
-          </span>
-        </div>
-
-        <p v-if="isLoading" class="text-xs text-surface-500 dark:text-surface-400">Carregando...</p>
-        <p v-else-if="group.members.length === 0" class="text-xs text-surface-500 dark:text-surface-400">{{ group.emptyText }}</p>
-        <ul v-else class="space-y-3 max-h-80 overflow-y-auto pr-1">
-          <li v-for="member in group.members" :key="member.id">
-            <UserChip :user="member.user" :empty-text="member.user.name" />
-          </li>
-        </ul>
-      </section>
+        :title="group.title"
+        :members="group.members"
+        :empty-text="group.emptyText"
+        :loading="isLoading"
+      />
     </div>
   </div>
 </template>
@@ -51,7 +39,7 @@
 import { ref, computed, watch, onMounted } from 'vue'
 import { agencyApi } from '@/api/agency'
 import { useMediaCache } from '@/composables/useMediaCache'
-import UserChip from './UserChip.vue'
+import MemberGroupCard from './MemberGroupCard.vue'
 import type { AgencyMember, AgencyPublic } from '@/types/api'
 import { Unlink } from '@lucide/vue'
 
