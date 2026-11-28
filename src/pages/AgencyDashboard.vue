@@ -215,54 +215,26 @@
           </div>
         </div>
 
-        <div class="space-y-6">
-          <!-- Clients -->
-          <div>
-            <h3 class="text-sm font-bold uppercase tracking-wider text-surface-600 dark:text-surface-300 mb-3">Clientes ({{ clients.length }})</h3>
-            <div v-if="clients.length === 0" class="text-xs text-surface-500 dark:text-surface-400 p-4 bg-surface-50 dark:bg-surface-800/85 rounded-xl border border-surface-200 dark:border-surface-700/80">
-              Nenhum cliente vinculado.
-            </div>
-            <div v-else class="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <div v-for="c in clients" :key="c.user.id" class="p-4 bg-surface-50 dark:bg-surface-800/85 border border-surface-200 dark:border-surface-700/80 rounded-xl flex items-center justify-between shadow-xs dark:shadow-card-dark">
-                <div class="min-w-0">
-                  <p class="text-sm font-semibold text-surface-900 dark:text-surface-100 truncate">{{ c.user.name }}</p>
-                </div>
-                <button @click="handleUnlink(c.user.id)" class="btn-danger px-2.5 py-1 rounded text-xs font-medium shrink-0 ml-2">Desvincular</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Writers -->
-          <div>
-            <h3 class="text-sm font-bold uppercase tracking-wider text-surface-600 dark:text-surface-300 mb-3">Redatores ({{ writers.length }})</h3>
-            <div v-if="writers.length === 0" class="text-xs text-surface-500 dark:text-surface-400 p-4 bg-surface-50 dark:bg-surface-800/85 rounded-xl border border-surface-200 dark:border-surface-700/80">
-              Nenhum redator vinculado.
-            </div>
-            <div v-else class="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <div v-for="w in writers" :key="w.user.id" class="p-4 bg-surface-50 dark:bg-surface-800/85 border border-surface-200 dark:border-surface-700/80 rounded-xl flex items-center justify-between shadow-xs dark:shadow-card-dark">
-                <div class="min-w-0">
-                  <p class="text-sm font-semibold text-surface-900 dark:text-surface-100 truncate">{{ w.user.name }}</p>
-                </div>
-                <button @click="handleUnlink(w.user.id)" class="btn-danger px-2.5 py-1 rounded text-xs font-medium shrink-0 ml-2">Desvincular</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Designers -->
-          <div>
-            <h3 class="text-sm font-bold uppercase tracking-wider text-surface-600 dark:text-surface-300 mb-3">Designers ({{ designers.length }})</h3>
-            <div v-if="designers.length === 0" class="text-xs text-surface-500 dark:text-surface-400 p-4 bg-surface-50 dark:bg-surface-800/85 rounded-xl border border-surface-200 dark:border-surface-700/80">
-              Nenhum designer vinculado.
-            </div>
-            <div v-else class="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <div v-for="d in designers" :key="d.user.id" class="p-4 bg-surface-50 dark:bg-surface-800/85 border border-surface-200 dark:border-surface-700/80 rounded-xl flex items-center justify-between shadow-xs dark:shadow-card-dark">
-                <div class="min-w-0">
-                  <p class="text-sm font-semibold text-surface-900 dark:text-surface-100 truncate">{{ d.user.name }}</p>
-                </div>
-                <button @click="handleUnlink(d.user.id)" class="btn-danger px-2.5 py-1 rounded text-xs font-medium shrink-0 ml-2">Desvincular</button>
-              </div>
-            </div>
-          </div>
+        <!-- Mesmo visual da aba de vínculo dos membros, com a ação de desvincular -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <MemberGroupCard
+            v-for="group in memberGroups"
+            :key="group.key"
+            :title="group.title"
+            :members="group.members"
+            :empty-text="group.emptyText"
+          >
+            <template #actions="{ member }">
+              <button
+                type="button"
+                @click="handleUnlink(member.user.id, member.user.name)"
+                class="p-1.5 rounded-md text-surface-400 hover:text-red-600 hover:bg-red-50 dark:hover:text-red-400 dark:hover:bg-red-500/10 transition shrink-0"
+                :title="`Desvincular ${member.user.name}`"
+              >
+                <UserMinus class="w-4 h-4" />
+              </button>
+            </template>
+          </MemberGroupCard>
         </div>
       </div>
 
@@ -288,6 +260,7 @@ import EditPostModal from '@/components/EditPostModal.vue'
 import PostDetailModal from '@/components/PostDetailModal.vue'
 import MediaDetailModal from '@/components/MediaDetailModal.vue'
 import MediaLibraryGrid from '@/components/MediaLibraryGrid.vue'
+import MemberGroupCard from '@/components/MemberGroupCard.vue'
 import { useAuth } from '@/composables/useAuth'
 import { useDashboardSection } from '@/composables/useDashboardSection'
 import { usePosts } from '@/composables/usePosts'
@@ -303,7 +276,7 @@ import PostStatusSummary from '@/components/PostStatusSummary.vue'
 import { countByStatus } from '@/utils/postStatus'
 import {
   LayoutDashboard, Image, Key, Users, Activity,
-  Plus, Edit, Trash2, Copy, HelpCircle, Sun, Moon
+  Plus, Edit, Trash2, Copy, HelpCircle, UserMinus, Sun, Moon
 } from '@lucide/vue'
 
 const { confirmDialog } = useDialog()
@@ -419,8 +392,14 @@ async function handleDeleteToken(tokenStr: string) {
   await deleteToken(tokenStr)
 }
 
-async function handleUnlink(userId: string) {
-  if (!(await confirmDialog({ title: 'Desvincular membro', message: 'Deseja realmente desvincular este membro da agência?', confirmLabel: 'Desvincular', danger: true }))) return
+const memberGroups = computed(() => [
+  { key: 'clients', title: 'Clientes', members: clients.value, emptyText: 'Nenhum cliente vinculado.' },
+  { key: 'writers', title: 'Redatores', members: writers.value, emptyText: 'Nenhum redator vinculado.' },
+  { key: 'designers', title: 'Designers', members: designers.value, emptyText: 'Nenhum designer vinculado.' }
+])
+
+async function handleUnlink(userId: string, name?: string) {
+  if (!(await confirmDialog({ title: 'Desvincular membro', message: `Deseja realmente desvincular ${name ?? 'este membro'} da agência?`, confirmLabel: 'Desvincular', danger: true }))) return
   await unlinkMember(userId)
 }
 </script>
