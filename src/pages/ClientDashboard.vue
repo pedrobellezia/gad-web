@@ -50,6 +50,15 @@
         </button>
 
         <button
+          @click="currentSection = 'instagram'"
+          :class="['nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-left transition',
+            { active: currentSection === 'instagram' }]"
+        >
+          <Camera class="w-4 h-4" />
+          <span>Instagram</span>
+        </button>
+
+        <button
           @click="currentSection = 'profile'"
           :class="['nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-left transition',
             { active: currentSection === 'profile' }]"
@@ -170,6 +179,26 @@
         </div>
       </div>
 
+      <!-- Section: Instagram -->
+      <div v-else-if="currentSection === 'instagram'" class="fade-in space-y-6 max-w-2xl">
+        <div>
+          <h1 class="text-2xl font-bold text-surface-900 dark:text-surface-50">Instagram</h1>
+          <p class="text-sm text-surface-500 dark:text-surface-400">A conta onde a agência publica os posts que você aprova</p>
+        </div>
+
+        <p v-if="instagramLoading && !instagramLoaded" class="text-sm text-surface-500 dark:text-surface-400">Carregando...</p>
+        <InstagramProfile
+          v-else-if="instagramAccount"
+          :account="instagramAccount"
+          :busy="instagramBusy"
+          :refreshing="instagramRefreshing"
+          @refresh="handleInstagramRefresh"
+          @disconnect="handleInstagramDisconnect"
+          @reconnect="handleInstagramConnect"
+        />
+        <InstagramConnect v-else :busy="instagramBusy" @connect="handleInstagramConnect" />
+      </div>
+
       <!-- Section: Meu Perfil -->
       <div v-else-if="currentSection === 'profile'" class="fade-in space-y-6 max-w-2xl">
         <div>
@@ -247,7 +276,7 @@
 
 <script setup lang="ts">
 import { useDialog } from '@/composables/useDialog'
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useAuth } from '@/composables/useAuth'
 import { useDashboardSection } from '@/composables/useDashboardSection'
 import { usePosts } from '@/composables/usePosts'
@@ -277,8 +306,13 @@ import {
   Link as LinkIcon,
   Unlink,
   Sun,
-  Moon
+  Moon,
+  Camera
 } from '@lucide/vue'
+import InstagramProfile from '@/components/instagram/InstagramProfile.vue'
+import InstagramConnect from '@/components/instagram/InstagramConnect.vue'
+import { instagramApi, startInstagramConnect } from '@/api/instagram'
+import type { InstagramAccount } from '@/types/api'
 
 const { confirmDialog } = useDialog()
 const { user, logout, fetchProfile } = useAuth()
@@ -288,7 +322,7 @@ const { openApprovalModal, openPostDetailModal, openChangePasswordModal } = useM
 const { showToast } = useToast()
 const { isDark, toggleTheme } = useTheme()
 
-const currentSection = useDashboardSection(['posts', 'history', 'agency', 'profile'] as const, 'posts')
+const currentSection = useDashboardSection(['posts', 'history', 'agency', 'instagram', 'profile'] as const, 'posts')
 const profileName = ref('')
 const linkedAgency = ref<AgencyPublic | null>(null)
 const tokenInput = ref('')
@@ -314,6 +348,74 @@ onMounted(async () => {
   fetchPosts()
   loadAgencyInfo()
 })
+
+// Instagram: carrega ao abrir a aba (a API atualiza o perfil se tiver mais de 1 hora)
+const instagramAccount = ref<InstagramAccount | null>(null)
+const instagramLoading = ref(false)
+const instagramLoaded = ref(false)
+const instagramBusy = ref(false)
+const instagramRefreshing = ref(false)
+
+async function loadInstagram() {
+  instagramLoading.value = true
+  try {
+    instagramAccount.value = await instagramApi.getMine()
+    instagramLoaded.value = true
+  } catch (err: any) {
+    showToast(err.message || 'Erro ao carregar o Instagram', 'error')
+  } finally {
+    instagramLoading.value = false
+  }
+}
+
+watch(currentSection, (section) => {
+  if (section === 'instagram') loadInstagram()
+}, { immediate: true })
+
+async function handleInstagramConnect() {
+  instagramBusy.value = true
+  try {
+    await startInstagramConnect()
+  } catch (err: any) {
+    showToast(err.message || 'Não foi possível abrir o Instagram', 'error')
+    instagramBusy.value = false
+  }
+}
+
+async function handleInstagramRefresh() {
+  instagramBusy.value = true
+  instagramRefreshing.value = true
+  try {
+    instagramAccount.value = await instagramApi.refreshMine()
+  } catch (err: any) {
+    showToast(err.message || 'Erro ao atualizar o Instagram', 'error')
+    loadInstagram()
+  } finally {
+    instagramBusy.value = false
+    instagramRefreshing.value = false
+  }
+}
+
+async function handleInstagramDisconnect() {
+  const username = instagramAccount.value?.username
+  const ok = await confirmDialog({
+    title: 'Desconectar Instagram',
+    message: `O GAD deixa de acessar @${username}. Posts já publicados continuam no Instagram. Você pode conectar de novo quando quiser.`,
+    confirmLabel: 'Desconectar',
+    danger: true
+  })
+  if (!ok) return
+  instagramBusy.value = true
+  try {
+    await instagramApi.disconnect()
+    instagramAccount.value = null
+    showToast('Instagram desconectado', 'success')
+  } catch (err: any) {
+    showToast(err.message || 'Erro ao desconectar o Instagram', 'error')
+  } finally {
+    instagramBusy.value = false
+  }
+}
 
 async function loadAgencyInfo() {
   try {

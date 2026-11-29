@@ -26,6 +26,21 @@ export interface AgencyPublic {
 export interface AgencyMember {
   id: string
   user: UserSummary
+  // Só para clientes: @ do Instagram conectado
+  instagram_username?: string | null
+}
+
+export interface InstagramAccount {
+  username: string
+  name: string | null
+  account_type: string | null
+  profile_picture_url: string | null
+  followers_count: number | null
+  follows_count: number | null
+  media_count: number | null
+  profile_synced_at: string
+  connected_at: string
+  needs_reconnect: boolean
 }
 
 export interface ClientProfile {

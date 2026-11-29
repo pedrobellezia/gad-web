@@ -6,6 +6,7 @@ import Recovery from '@/pages/Recovery.vue'
 import Terms from '@/pages/Terms.vue'
 import Privacy from '@/pages/Privacy.vue'
 import DataDeletion from '@/pages/DataDeletion.vue'
+import InstagramCallback from '@/pages/InstagramCallback.vue'
 import NotFound from '@/pages/NotFound.vue'
 import AgencyDashboard from '@/pages/AgencyDashboard.vue'
 import ClientDashboard from '@/pages/ClientDashboard.vue'
@@ -20,6 +21,12 @@ const routes: Array<RouteRecordRaw> = [
   { path: '/terms', name: 'Terms', component: Terms },
   { path: '/privacy', name: 'Privacy', component: Privacy },
   { path: '/data-deletion', name: 'DataDeletion', component: DataDeletion },
+  {
+    path: '/integrations/instagram/callback',
+    name: 'InstagramCallback',
+    component: InstagramCallback,
+    meta: { requiresAuth: true, role: 'client' }
+  },
   {
     path: '/dashboard-agency',
     name: 'AgencyDashboard',

@@ -186,7 +186,7 @@
         <h2 class="text-2xl font-bold text-surface-900 dark:text-surface-50 mb-2">Vínculo com Agência</h2>
         <p class="text-sm text-surface-500 dark:text-surface-400 mb-6">Redatores vinculados podem criar posts e acessar a biblioteca da agência</p>
 
-        <LinkedAgencyOverview v-if="linkedAgency" :agency="linkedAgency" :show-clients="true" @unlink="handleSelfUnlink" />
+        <LinkedAgencyOverview v-if="linkedAgency" :agency="linkedAgency" :show-clients="true" can-view-instagram @unlink="handleSelfUnlink" />
 
         <div v-else class="bg-surface-50 dark:bg-surface-800/85 p-6 rounded-2xl border border-surface-200 dark:border-surface-700/80 shadow-xs dark:shadow-card-dark">
           <h3 class="text-base font-semibold text-surface-900 dark:text-surface-100 mb-2">Conectar a uma Agência</h3>
