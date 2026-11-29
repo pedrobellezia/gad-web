@@ -30,8 +30,12 @@
         :members="group.members"
         :empty-text="group.emptyText"
         :loading="isLoading"
+        :instagram-clickable="canViewInstagram && group.key === 'clients'"
+        @instagram="instagramClient = $event"
       />
     </div>
+
+    <InstagramClientModal :client="instagramClient" @close="instagramClient = null" />
   </div>
 </template>
 
@@ -40,6 +44,7 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { agencyApi } from '@/api/agency'
 import { useMediaCache } from '@/composables/useMediaCache'
 import MemberGroupCard from './MemberGroupCard.vue'
+import InstagramClientModal from './instagram/InstagramClientModal.vue'
 import type { AgencyMember, AgencyPublic } from '@/types/api'
 import { Unlink } from '@lucide/vue'
 
@@ -48,6 +53,8 @@ const props = defineProps<{
   // Cliente não vê outros clientes da agência (a API também bloqueia)
   showClients: boolean
   unlinking?: boolean
+  // Redator: o @ do cliente abre o perfil do Instagram (a API libera agência e redator)
+  canViewInstagram?: boolean
 }>()
 const emit = defineEmits<{ unlink: [] }>()
 
@@ -57,6 +64,7 @@ const clients = ref<AgencyMember[]>([])
 const writers = ref<AgencyMember[]>([])
 const designers = ref<AgencyMember[]>([])
 const isLoading = ref(false)
+const instagramClient = ref<AgencyMember | null>(null)
 
 // Busca própria (não usa o estado compartilhado de useAgencyMembers, que é da agência)
 async function loadMembers() {

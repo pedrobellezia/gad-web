@@ -223,6 +223,8 @@
             :title="group.title"
             :members="group.members"
             :empty-text="group.emptyText"
+            :instagram-clickable="group.key === 'clients'"
+            @instagram="instagramClient = $event"
           >
             <template #actions="{ member }">
               <button
@@ -247,6 +249,7 @@
     <EditPostModal />
     <PostDetailModal />
     <MediaDetailModal />
+    <InstagramClientModal :client="instagramClient" @close="instagramClient = null" />
   </div>
 </template>
 
@@ -261,6 +264,7 @@ import PostDetailModal from '@/components/PostDetailModal.vue'
 import MediaDetailModal from '@/components/MediaDetailModal.vue'
 import MediaLibraryGrid from '@/components/MediaLibraryGrid.vue'
 import MemberGroupCard from '@/components/MemberGroupCard.vue'
+import InstagramClientModal from '@/components/instagram/InstagramClientModal.vue'
 import { useAuth } from '@/composables/useAuth'
 import { useDashboardSection } from '@/composables/useDashboardSection'
 import { usePosts } from '@/composables/usePosts'
@@ -271,7 +275,7 @@ import { useModals } from '@/composables/useModals'
 import { useToast } from '@/composables/useToast'
 import { useTheme } from '@/composables/useTheme'
 import AgencyActivityFeed from '@/components/AgencyActivityFeed.vue'
-import type { PostItem, PostStatus, InviteTokenItem } from '@/types/api'
+import type { AgencyMember, PostItem, PostStatus, InviteTokenItem } from '@/types/api'
 import PostStatusSummary from '@/components/PostStatusSummary.vue'
 import { countByStatus } from '@/utils/postStatus'
 import {
@@ -391,6 +395,8 @@ async function handleDeleteToken(tokenStr: string) {
   if (!(await confirmDialog({ title: 'Excluir token', message: 'Deseja excluir este token de convite?', confirmLabel: 'Excluir', danger: true }))) return
   await deleteToken(tokenStr)
 }
+
+const instagramClient = ref<AgencyMember | null>(null)
 
 const memberGroups = computed(() => [
   { key: 'clients', title: 'Clientes', members: clients.value, emptyText: 'Nenhum cliente vinculado.' },

@@ -43,7 +43,10 @@ const LABELS: Record<string, AuditMeta> = {
   'user:delete': { label: 'Conta excluída', colorClass: COLORS.rose },
 
   'invite_token:create': { label: 'Convites gerados', colorClass: COLORS.green },
-  'invite_token:delete': { label: 'Convite excluído', colorClass: COLORS.neutral }
+  'invite_token:delete': { label: 'Convite excluído', colorClass: COLORS.neutral },
+
+  'instagram:instagram_connected': { label: 'Instagram conectado', colorClass: COLORS.green },
+  'instagram:instagram_disconnected': { label: 'Instagram desconectado', colorClass: COLORS.neutral }
 }
 
 export function getAuditMeta(log: Pick<AuditLogItem, 'action' | 'resource_type'>): AuditMeta {
@@ -55,7 +58,8 @@ export const resourceTypeLabels: Record<string, string> = {
   media: 'Mídia',
   comment: 'Comentário',
   user: 'Membro',
-  invite_token: 'Convite'
+  invite_token: 'Convite',
+  instagram: 'Instagram'
 }
 
 export function formatAuditDate(iso: string): string {

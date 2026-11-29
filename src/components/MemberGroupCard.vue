@@ -12,6 +12,14 @@
     <ul v-else class="space-y-3 max-h-96 overflow-y-auto pr-1">
       <li v-for="member in members" :key="member.id" class="flex items-center justify-between gap-2">
         <UserChip class="flex-1" :user="member.user" :empty-text="member.user.name" />
+        <button
+          v-if="member.instagram_username && instagramClickable"
+          type="button"
+          class="text-xs text-surface-500 dark:text-surface-400 hover:text-brand-600 dark:hover:text-brand-400 hover:underline truncate max-w-[45%]"
+          :title="`Ver o Instagram de ${member.user.name}`"
+          @click="emit('instagram', member)"
+        >@{{ member.instagram_username }}</button>
+        <span v-else-if="member.instagram_username" class="text-xs text-surface-500 dark:text-surface-400 truncate max-w-[45%]">@{{ member.instagram_username }}</span>
         <slot name="actions" :member="member" />
       </li>
     </ul>
@@ -28,5 +36,8 @@ defineProps<{
   members: AgencyMember[]
   emptyText: string
   loading?: boolean
+  // Clientes: o @ do Instagram abre o perfil (agência e redator)
+  instagramClickable?: boolean
 }>()
+const emit = defineEmits<{ instagram: [member: AgencyMember] }>()
 </script>
