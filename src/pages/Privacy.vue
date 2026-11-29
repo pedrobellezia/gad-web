@@ -1,7 +1,5 @@
 <template>
   <LegalLayout
-    badge="Em conformidade com a LGPD (Lei 13.709/2018)"
-    :badge-icon="ShieldCheck"
     title="Política de Privacidade"
     subtitle="Como o GAD coleta, usa, guarda e protege os seus dados, incluindo os dados recebidos quando você conecta uma conta do Instagram."
     :sections="sections"
@@ -114,7 +112,7 @@
 
 <script setup lang="ts">
 import {
-  Building, Clock, Cookie, Database, Camera, Lock, Mail, RefreshCw, Share2, ShieldCheck, UserCheck,
+  Building, Clock, Cookie, Database, Camera, Lock, Mail, RefreshCw, Share2, UserCheck,
 } from '@lucide/vue'
 import LegalLayout from '@/components/legal/LegalLayout.vue'
 import LegalSection from '@/components/legal/LegalSection.vue'

@@ -1,7 +1,5 @@
 <template>
   <LegalLayout
-    badge="Termos de Uso e de Serviço"
-    :badge-icon="FileText"
     title="Termos de Uso"
     subtitle="As regras para usar o GAD, incluindo a publicação de conteúdo no Instagram em seu nome."
     :sections="sections"
@@ -102,7 +100,7 @@
 </template>
 
 <script setup lang="ts">
-import { Ban, Camera, Check, FileText, Key, Layers, PenLine, RefreshCw, Scale, Server, Users, UserX } from '@lucide/vue'
+import { Ban, Camera, Check, Key, Layers, PenLine, RefreshCw, Scale, Server, Users, UserX } from '@lucide/vue'
 import LegalLayout from '@/components/legal/LegalLayout.vue'
 import LegalSection from '@/components/legal/LegalSection.vue'
 import LegalCallout from '@/components/legal/LegalCallout.vue'

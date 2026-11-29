@@ -1,7 +1,5 @@
 <template>
   <LegalLayout
-    badge="Instruções de exclusão de dados"
-    :badge-icon="Trash2"
     title="Exclusão de dados"
     subtitle="Como desconectar o Instagram, desativar a sua conta ou pedir a exclusão dos seus dados do GAD."
     :sections="sections"
@@ -63,7 +61,7 @@
 </template>
 
 <script setup lang="ts">
-import { ListChecks, Mail, Send, Trash2, Unplug, UserX } from '@lucide/vue'
+import { ListChecks, Mail, Send, Unplug, UserX } from '@lucide/vue'
 import LegalLayout from '@/components/legal/LegalLayout.vue'
 import LegalSection from '@/components/legal/LegalSection.vue'
 import LegalCallout from '@/components/legal/LegalCallout.vue'

@@ -5,10 +5,6 @@
     <header class="relative overflow-hidden w-full px-6 pt-12 pb-10 md:pt-16 md:pb-12 bg-gradient-to-b from-brand-50/75 via-surface-50 to-surface-100/70 dark:from-brand-900/30 dark:via-surface-900 dark:to-surface-900 border-b border-surface-200/80 dark:border-surface-800">
       <div class="pointer-events-none absolute -top-28 left-1/2 -translate-x-1/2 w-[680px] h-[300px] rounded-full bg-brand-500/10 dark:bg-brand-500/15 blur-3xl"></div>
       <div class="relative max-w-6xl mx-auto fade-in">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-brand-100/80 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300 border border-brand-200/80 dark:border-brand-500/30 mb-4">
-          <component :is="badgeIcon" class="w-3.5 h-3.5 text-mint-600 dark:text-mint-400" />
-          <span>{{ badge }}</span>
-        </div>
         <h1 class="font-display text-3xl sm:text-4xl font-semibold text-surface-900 dark:text-surface-50 tracking-tight leading-tight mb-3">
           {{ title }}
         </h1>
@@ -87,7 +83,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, type Component } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { ArrowLeft, CalendarDays, ChevronDown, FileText, ShieldCheck, Trash2 } from '@lucide/vue'
 import Navbar from '@/components/Navbar.vue'
@@ -95,8 +91,6 @@ import Footer from '@/components/Footer.vue'
 import { company } from '@/legal/company'
 
 const props = defineProps<{
-  badge: string
-  badgeIcon: Component
   title: string
   subtitle?: string
   sections: { id: string; title: string }[]
