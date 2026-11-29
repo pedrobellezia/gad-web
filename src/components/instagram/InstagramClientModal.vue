@@ -1,7 +1,11 @@
 <template>
+  <!-- No body: dentro de um pai com transform (ex.: .fade-in), o fixed ficaria preso ao pai -->
+  <Teleport to="body">
   <div
     v-if="client"
     class="fixed inset-0 bg-surface-950/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 overflow-auto"
+    role="dialog"
+    aria-modal="true"
     @click.self="emit('close')"
   >
     <div class="w-full max-w-xl bg-surface-100 dark:bg-surface-900 rounded-2xl border border-surface-200 dark:border-surface-700/80 shadow-xl p-5 fade-in">
@@ -25,10 +29,11 @@
       <InstagramProfile v-else :account="account" readonly />
     </div>
   </div>
+  </Teleport>
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { onBeforeUnmount, ref, watch } from 'vue'
 import { X } from '@lucide/vue'
 import { instagramApi } from '@/api/instagram'
 import InstagramProfile from './InstagramProfile.vue'
@@ -40,6 +45,22 @@ const emit = defineEmits<{ close: [] }>()
 const account = ref<InstagramAccount | null>(null)
 const loading = ref(false)
 const error = ref('')
+
+function onKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') emit('close')
+}
+
+// Aberto: Esc fecha e a página atrás não rola
+watch(() => !!props.client, (open) => {
+  document.body.style.overflow = open ? 'hidden' : ''
+  if (open) window.addEventListener('keydown', onKeydown)
+  else window.removeEventListener('keydown', onKeydown)
+}, { immediate: true })
+
+onBeforeUnmount(() => {
+  document.body.style.overflow = ''
+  window.removeEventListener('keydown', onKeydown)
+})
 
 watch(() => props.client?.id, async (id) => {
   account.value = null
