@@ -15,6 +15,7 @@
         <span class="text-surface-300 dark:text-surface-700 hidden sm:inline">•</span>
         <router-link to="/terms" class="hover:text-brand-600 dark:hover:text-surface-100 transition">Termos de Uso</router-link>
         <router-link to="/privacy" class="hover:text-brand-600 dark:hover:text-surface-100 transition">Privacidade (LGPD)</router-link>
+        <router-link to="/data-deletion" class="hover:text-brand-600 dark:hover:text-surface-100 transition">Exclusão de dados</router-link>
       </div>
     </div>
 
