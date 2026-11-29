@@ -6,6 +6,7 @@ import Recovery from '@/pages/Recovery.vue'
 import Terms from '@/pages/Terms.vue'
 import Privacy from '@/pages/Privacy.vue'
 import DataDeletion from '@/pages/DataDeletion.vue'
+import NotFound from '@/pages/NotFound.vue'
 import AgencyDashboard from '@/pages/AgencyDashboard.vue'
 import ClientDashboard from '@/pages/ClientDashboard.vue'
 import WriterDashboard from '@/pages/WriterDashboard.vue'
@@ -42,7 +43,8 @@ const routes: Array<RouteRecordRaw> = [
     name: 'DesignerDashboard',
     component: DesignerDashboard,
     meta: { requiresAuth: true, role: 'designer' }
-  }
+  },
+  { path: '/:pathMatch(.*)*', name: 'NotFound', component: NotFound }
 ]
 
 const router = createRouter({

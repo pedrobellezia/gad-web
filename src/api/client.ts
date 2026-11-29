@@ -5,6 +5,14 @@ export interface ApiRequestOptions extends RequestInit {
   bodyData?: any
 }
 
+export const NETWORK_ERROR_MESSAGE = 'Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente.'
+export const SERVER_ERROR_MESSAGE = 'O servidor encontrou um erro. Tente novamente em alguns instantes.'
+
+/** Erro de rede (status 0) ou falha do servidor (5xx). */
+export function isServerError(err: unknown): boolean {
+  return err instanceof ApiError && (err.status === 0 || err.status >= 500)
+}
+
 export class ApiError extends Error {
   status: number
   data: any
@@ -54,11 +62,17 @@ export async function apiFetch<T>(endpoint: string, options: ApiRequestOptions =
     }
   }
 
-  const response = await fetch(url, {
-    ...options,
-    headers,
-    body
-  })
+  let response: Response
+  try {
+    response = await fetch(url, {
+      ...options,
+      headers,
+      body
+    })
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') throw err
+    throw new ApiError(0, NETWORK_ERROR_MESSAGE)
+  }
 
   const contentType = response.headers.get('content-type') || ''
   let responseData: any = null
@@ -71,10 +85,11 @@ export async function apiFetch<T>(endpoint: string, options: ApiRequestOptions =
   }
 
   if (!response.ok) {
-    let message = 'Ocorreu um erro na requisição'
+    let message = response.status >= 500 ? SERVER_ERROR_MESSAGE : 'Ocorreu um erro na requisição'
     if (responseData) {
       if (typeof responseData === 'string') {
-        message = responseData
+        // Respostas em texto puro em 5xx vêm do servidor ("Internal Server Error"), não da API
+        if (response.status < 500) message = responseData
       } else if (responseData.detail) {
         message = typeof responseData.detail === 'string' ? responseData.detail : JSON.stringify(responseData.detail)
       } else if (responseData.message) {
