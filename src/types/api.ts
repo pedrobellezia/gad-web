@@ -28,6 +28,8 @@ export interface AgencyMember {
   user: UserSummary
   // Só para clientes: @ do Instagram conectado
   instagram_username?: string | null
+  // Só para clientes: plano premium, libera o Instagram (API v1.4.0+)
+  is_premium?: boolean | null
 }
 
 export interface InstagramAccount {
@@ -47,6 +49,8 @@ export interface ClientProfile {
   id: string
   user: User
   agency: AgencyPublic | null
+  // Plano premium, ligado pela agência: libera o Instagram (API v1.4.0+)
+  is_premium?: boolean
 }
 
 export interface WriterProfile {

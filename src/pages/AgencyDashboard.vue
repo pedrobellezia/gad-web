@@ -228,6 +228,31 @@
           >
             <template #actions="{ member }">
               <button
+                v-if="group.key === 'clients'"
+                type="button"
+                role="switch"
+                :aria-checked="!!member.is_premium"
+                :disabled="premiumBusy === member.id"
+                @click="togglePremium(member)"
+                class="shrink-0 inline-flex items-center gap-1.5 text-xs text-surface-500 dark:text-surface-400 hover:text-surface-800 dark:hover:text-surface-100 disabled:opacity-50 transition"
+                :title="member.is_premium ? `Desativar o premium de ${member.user.name}` : `Ativar o premium de ${member.user.name}`"
+              >
+                <span
+                  :class="[
+                    'relative inline-block w-7 h-4 rounded-full transition',
+                    member.is_premium ? 'bg-brand-500' : 'bg-surface-300 dark:bg-surface-600'
+                  ]"
+                >
+                  <span
+                    :class="[
+                      'absolute top-0.5 w-3 h-3 rounded-full bg-white shadow-xs transition-all',
+                      member.is_premium ? 'left-3.5' : 'left-0.5'
+                    ]"
+                  />
+                </span>
+                Premium
+              </button>
+              <button
                 type="button"
                 @click="handleUnlink(member.user.id, member.user.name)"
                 class="p-1.5 rounded-md text-surface-400 hover:text-red-600 hover:bg-red-50 dark:hover:text-red-400 dark:hover:bg-red-500/10 transition shrink-0"
@@ -300,7 +325,7 @@ const { fetchProfile } = useAuth()
 const { posts, filteredPosts, activeFilter, setFilter, fetchPosts, refreshPostsSilently, updateStatus, deletePost } = usePosts()
 useAutoRefresh(() => refreshPostsSilently())
 const { medias, fetchMedias } = useMedia()
-const { tokens, clients, writers, designers, fetchTokens, createTokens, deleteToken, fetchAllMembers, unlinkMember } = useAgencyMembers()
+const { tokens, clients, writers, designers, fetchTokens, createTokens, deleteToken, fetchAllMembers, unlinkMember, setClientPremium } = useAgencyMembers()
 const { openPostDetailModal, openMediaDetailModal } = useModals()
 const { showToast } = useToast()
 const { isDark, toggleTheme } = useTheme()
@@ -409,6 +434,24 @@ const memberGroups = computed(() => [
   { key: 'writers', title: 'Redatores', members: writers.value, emptyText: 'Nenhum redator vinculado.' },
   { key: 'designers', title: 'Designers', members: designers.value, emptyText: 'Nenhum designer vinculado.' }
 ])
+
+// Premium libera o Instagram do cliente; desligar desconecta a conta dele
+const premiumBusy = ref<string | null>(null)
+async function togglePremium(member: AgencyMember) {
+  const next = !member.is_premium
+  if (!next) {
+    const message = member.instagram_username
+      ? `O Instagram @${member.instagram_username} de ${member.user.name} será desconectado. Deseja continuar?`
+      : `${member.user.name} deixa de poder conectar o Instagram. Deseja continuar?`
+    if (!(await confirmDialog({ title: 'Desativar premium', message, confirmLabel: 'Desativar', danger: true }))) return
+  }
+  premiumBusy.value = member.id
+  try {
+    await setClientPremium(member.id, next)
+  } catch {} finally {
+    premiumBusy.value = null
+  }
+}
 
 async function handleUnlink(userId: string, name?: string) {
   if (!(await confirmDialog({ title: 'Desvincular membro', message: `Deseja realmente desvincular ${name ?? 'este membro'} da agência?`, confirmLabel: 'Desvincular', danger: true }))) return

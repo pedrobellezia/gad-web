@@ -38,6 +38,13 @@ export const agencyApi = {
     return apiFetch<AgencyMember[]>('/agency/designers')
   },
 
+  setClientPremium(clientId: string, isPremium: boolean) {
+    return apiFetch<AgencyMember>(`/agency/clients/${clientId}/premium`, {
+      method: 'PATCH',
+      bodyData: { is_premium: isPremium }
+    })
+  },
+
   unlinkMember(userId: string) {
     return apiFetch<DetailsResponse>(`/agency/member/${userId}/unlink`, {
       method: 'DELETE'

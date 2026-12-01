@@ -70,6 +70,17 @@ export function useAgencyMembers() {
     }
   }
 
+  async function setClientPremium(clientId: string, isPremium: boolean) {
+    try {
+      const updated = await agencyApi.setClientPremium(clientId, isPremium)
+      clients.value = clients.value.map(c => (c.id === clientId ? updated : c))
+      showToast(isPremium ? 'Premium ativado.' : 'Premium desativado.', 'success')
+    } catch (error: any) {
+      showToast(error.message || 'Erro ao alterar o premium', 'error')
+      throw error
+    }
+  }
+
   async function unlinkMember(userId: string) {
     try {
       await agencyApi.unlinkMember(userId)
@@ -130,6 +141,7 @@ export function useAgencyMembers() {
     deleteToken,
     fetchAllMembers,
     unlinkMember,
+    setClientPremium,
     linkWithToken,
     selfUnlink,
     fetchMyAgency

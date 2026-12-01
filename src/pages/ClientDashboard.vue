@@ -196,7 +196,16 @@
           @disconnect="handleInstagramDisconnect"
           @reconnect="handleInstagramConnect"
         />
-        <InstagramConnect v-else :busy="instagramBusy" @connect="handleInstagramConnect" />
+        <InstagramConnect v-else-if="isPremium" :busy="instagramBusy" @connect="handleInstagramConnect" />
+        <div
+          v-else
+          class="bg-surface-50 dark:bg-surface-800/85 rounded-2xl border border-surface-200 dark:border-surface-700/80 p-6 sm:p-8 shadow-xs dark:shadow-card-dark"
+        >
+          <h3 class="font-display text-lg font-semibold text-surface-900 dark:text-surface-50">Instagram no plano premium</h3>
+          <p class="text-sm text-surface-600 dark:text-surface-300 mt-2 leading-relaxed max-w-xl">
+            Conectar o Instagram está disponível no plano premium. Com ele, a agência publica no seu perfil os posts que você aprovar. Fale com a sua agência para ativar.
+          </p>
+        </div>
       </div>
 
       <!-- Section: Meu Perfil -->
@@ -315,7 +324,12 @@ import { instagramApi, startInstagramConnect } from '@/api/instagram'
 import type { InstagramAccount } from '@/types/api'
 
 const { confirmDialog } = useDialog()
-const { user, logout, fetchProfile } = useAuth()
+const { user, logout, fetchProfile, currentProfile } = useAuth()
+// Premium vem do /me; é atualizado ao abrir a aba Instagram (a agência pode ter mudado)
+const isPremium = computed(() => {
+  const profile = currentProfile.value
+  return !!profile && 'is_premium' in profile && !!profile.is_premium
+})
 const { posts, isLoading, fetchPosts, refreshPostsSilently } = usePosts()
 useAutoRefresh(() => refreshPostsSilently())
 const { openApprovalModal, openPostDetailModal, openChangePasswordModal } = useModals()
@@ -359,7 +373,8 @@ const instagramRefreshing = ref(false)
 async function loadInstagram() {
   instagramLoading.value = true
   try {
-    instagramAccount.value = await instagramApi.getMine()
+    const [account] = await Promise.all([instagramApi.getMine(), fetchProfile().catch(() => null)])
+    instagramAccount.value = account
     instagramLoaded.value = true
   } catch (err: any) {
     showToast(err.message || 'Erro ao carregar o Instagram', 'error')
