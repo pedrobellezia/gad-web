@@ -62,68 +62,37 @@
       </div>
     </div>
 
-    <!-- Biblioteca da agência com busca por nome -->
-    <div class="border border-surface-200 dark:border-surface-700/80 rounded-xl p-3 bg-surface-100/70 dark:bg-surface-900/70">
-      <div class="relative mb-2">
-        <Search class="w-4 h-4 text-surface-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-        <input
-          v-model="search"
-          type="search"
-          placeholder="Buscar mídia pelo nome..."
-          class="w-full pl-9 pr-3 py-2 rounded-lg border border-surface-300 dark:border-surface-600 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-200 dark:focus:ring-brand-500/25 outline-none text-sm bg-surface-50 dark:bg-surface-900 text-surface-800 dark:text-surface-100 placeholder:text-surface-400 dark:placeholder:text-surface-500"
-          @keydown.enter.prevent
-        />
-      </div>
+    <button
+      type="button"
+      @click="pickerOpen = true"
+      :class="[
+        'w-full rounded-xl border border-dashed border-surface-300 dark:border-surface-600 text-sm font-medium text-surface-600 dark:text-surface-300 hover:border-brand-400 hover:text-brand-600 dark:hover:text-brand-300 transition inline-flex items-center justify-center gap-2',
+        model.length === 0 ? 'py-6' : 'py-2.5'
+      ]"
+    >
+      <Search class="w-4 h-4" />{{ pickButtonText }}
+    </button>
 
-      <div v-if="available.length === 0" class="text-xs text-surface-500 dark:text-surface-400 text-center py-4">
-        {{ isReels ? 'Nenhum vídeo encontrado na biblioteca.' : 'Nenhuma mídia encontrada na biblioteca.' }}
-      </div>
-      <div v-else-if="filtered.length === 0" class="text-xs text-surface-500 dark:text-surface-400 text-center py-4">
-        Nenhuma mídia corresponde a "{{ search }}".
-      </div>
-      <div v-else class="grid grid-cols-3 sm:grid-cols-5 gap-2 max-h-64 overflow-y-auto pr-1">
-        <div v-for="m in filtered" :key="m.id" class="relative">
-        <button
-          type="button"
-          @click="toggle(m.id)"
-          :disabled="isFull && !isSelected(m.id)"
-          :title="isSelected(m.id) ? `Remover ${m.alias}` : isFull ? `Limite de ${FEED_MAX_MEDIAS} mídias atingido` : `Adicionar ${m.alias}`"
-          :class="[
-            'relative w-full rounded-lg overflow-hidden border-2 text-left transition disabled:opacity-40 disabled:cursor-not-allowed',
-            isSelected(m.id) ? 'border-brand-500' : 'border-transparent hover:border-brand-300 dark:hover:border-brand-500/50'
-          ]"
-        >
-          <div class="aspect-square bg-surface-200/70 dark:bg-surface-800">
-            <MediaImage :media-id="m.id" :alt="m.alias" :video="m.media_type === 'video'" />
-          </div>
-          <span
-            v-if="isSelected(m.id)"
-            class="absolute top-1 right-1 w-5 h-5 rounded-full bg-brand-500 text-white flex items-center justify-center"
-          >
-            <Check class="w-3.5 h-3.5" />
-          </span>
-          <p class="px-1.5 py-1 text-[11px] text-surface-700 dark:text-surface-200 truncate bg-surface-50 dark:bg-surface-800">{{ m.alias }}</p>
-        </button>
-        <button
-          type="button"
-          @click="preview(m.id)"
-          class="absolute top-1 left-1 p-1 rounded-md bg-surface-950/70 text-white hover:bg-surface-950/90 transition"
-          title="Ver original"
-        >
-          <Maximize2 class="w-3.5 h-3.5" />
-        </button>
-        </div>
-      </div>
-    </div>
+    <MediaSearchModal
+      v-model:open="pickerOpen"
+      :library="library"
+      :selected="model.map(sm => sm.media_id)"
+      :type="isReels ? 'video' : undefined"
+      :max="isReels ? 1 : FEED_MAX_MEDIAS"
+      :title="isReels ? 'Escolher vídeo do Reels' : 'Escolher mídias do post'"
+      :confirm-label="isReels ? 'Usar vídeo' : 'Usar mídias'"
+      @confirm="applySelection"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import MediaImage from './MediaImage.vue'
+import MediaSearchModal from './MediaSearchModal.vue'
 import type { MediaItem, PostFormat } from '@/types/api'
 import { FEED_MAX_MEDIAS } from '@/utils/postFormat'
-import { Search, Check, Trash2, ArrowLeft, ArrowRight, Maximize2 } from '@lucide/vue'
+import { Search, Trash2, ArrowLeft, ArrowRight, Maximize2 } from '@lucide/vue'
 import { useMediaViewer } from '@/composables/useMediaViewer'
 
 export interface SelectedMedia {
@@ -143,12 +112,18 @@ const props = defineProps<{
 
 const model = defineModel<SelectedMedia[]>({ required: true })
 
+const pickerOpen = ref(false)
+
 const isReels = computed(() => props.format === 'reels')
-const isFull = computed(() => !isReels.value && model.value.length >= FEED_MAX_MEDIAS)
 
 const countText = computed(() => {
   if (isReels.value) return model.value.length > 0 ? '1 vídeo selecionado' : 'Nenhum vídeo selecionado'
   return `${model.value.length}/${FEED_MAX_MEDIAS} selecionada(s)`
+})
+
+const pickButtonText = computed(() => {
+  if (isReels.value) return model.value.length > 0 ? 'Trocar vídeo' : 'Escolher vídeo'
+  return model.value.length > 0 ? 'Adicionar ou remover mídias' : 'Escolher mídias'
 })
 
 const { openMediaViewer } = useMediaViewer()
@@ -159,22 +134,6 @@ function preview(id: string) {
   if (media) openMediaViewer(media)
 }
 
-const search = ref('')
-
-function normalize(text: string): string {
-  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-}
-
-const available = computed(() =>
-  isReels.value ? props.library.filter(m => m.media_type === 'video') : props.library
-)
-
-const filtered = computed(() => {
-  const term = normalize(search.value.trim())
-  if (!term) return available.value
-  return available.value.filter(m => normalize(m.alias).includes(term))
-})
-
 function mediaById(id: string): MediaItem | undefined {
   return props.library.find(m => m.id === id) ?? props.known?.find(m => m.id === id)
 }
@@ -183,23 +142,12 @@ function aliasOf(id: string): string {
   return mediaById(id)?.alias ?? 'Mídia'
 }
 
-function isSelected(id: string): boolean {
-  return model.value.some(sm => sm.media_id === id)
-}
-
 function reindex(list: SelectedMedia[]): SelectedMedia[] {
   return list.map((sm, idx) => ({ media_id: sm.media_id, position: idx }))
 }
 
-function toggle(id: string) {
-  if (isSelected(id)) {
-    remove(id)
-  } else if (isReels.value) {
-    // Reels tem um vídeo só: escolher outro substitui o atual
-    model.value = [{ media_id: id, position: 0 }]
-  } else if (!isFull.value) {
-    model.value = reindex([...model.value, { media_id: id, position: model.value.length }])
-  }
+function applySelection(ids: string[]) {
+  model.value = ids.map((media_id, position) => ({ media_id, position }))
 }
 
 function remove(id: string) {
