@@ -1,5 +1,5 @@
 import { apiFetch } from './client'
-import type { PostItem, PostStatus, CommentItem, DetailsResponse } from '@/types/api'
+import type { PostItem, PostStatus, PostFormat, CommentItem, DetailsResponse } from '@/types/api'
 
 export interface PostMediaPayload {
   media_id: string
@@ -10,6 +10,7 @@ export interface CreatePostPayload {
   title: string
   content: string
   client_id: string
+  format?: PostFormat
   medias?: PostMediaPayload[]
 }
 
@@ -17,6 +18,7 @@ export interface UpdatePostPayload {
   title?: string
   content?: string
   client_id?: string | null
+  format?: PostFormat
   version: number
   medias?: PostMediaPayload[]
 }
@@ -25,6 +27,7 @@ export interface PostFilterParams {
   id?: string[]
   title?: string
   status?: PostStatus[]
+  format?: PostFormat[]
   agency_id?: string[]
   client_id?: string[]
   writer_id?: string[]

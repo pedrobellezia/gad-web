@@ -17,6 +17,8 @@
       </div>
 
       <form @submit.prevent="handleSubmit" class="space-y-4">
+        <PostFormatPicker v-model="formatModel" :disabled="selectedPostForEdit.status !== 'draft'" />
+
         <div>
           <label class="block text-sm font-medium text-surface-700 dark:text-surface-200 mb-1">Título do Post *</label>
           <input
@@ -42,6 +44,12 @@
           label="Mídias Anexadas e Posições"
           :library="medias"
           :known="knownMedias"
+          :format="format"
+        />
+
+        <ReelsHint
+          v-if="showReelsHint && selectedPostForEdit.status === 'draft'"
+          @convert="changeFormat('reels')"
         />
 
         <div class="flex gap-2 justify-end pt-2">
@@ -64,6 +72,10 @@ import { usePosts } from '@/composables/usePosts'
 import { useMedia } from '@/composables/useMedia'
 import { X, AlertCircle } from '@lucide/vue'
 import PostMediaPicker, { type SelectedMedia } from './PostMediaPicker.vue'
+import PostFormatPicker from './PostFormatPicker.vue'
+import ReelsHint from './ReelsHint.vue'
+import { usePostFormatForm } from '@/composables/usePostFormatForm'
+import type { PostFormat } from '@/types/api'
 
 const { editPostModalOpen, selectedPostForEdit, closeEditPostModal } = useModals()
 const { updatePost, isLoading } = usePosts()
@@ -76,11 +88,16 @@ const form = reactive({
 
 const selectedMedias = ref<SelectedMedia[]>([])
 const knownMedias = computed(() => selectedPostForEdit.value?.medias.map(pm => pm.media) ?? [])
+const { format, formatModel, showReelsHint, changeFormat } = usePostFormatForm(
+  selectedMedias,
+  () => [...medias.value, ...knownMedias.value]
+)
 
 watch(selectedPostForEdit, (post) => {
   if (post) {
     form.title = post.title
     form.content = post.content
+    format.value = post.format ?? 'feed'
     selectedMedias.value = [...post.medias]
       .sort((a, b) => a.position - b.position)
       .map((pm, idx) => ({ media_id: pm.media.id, position: idx }))
@@ -96,12 +113,14 @@ async function handleSubmit() {
       content: string
       version: number
       medias: { media_id: string; position: number }[]
+      format?: PostFormat
     } = {
       title: form.title,
       content: form.content,
       medias: selectedMedias.value,
       version: selectedPostForEdit.value.version
     }
+    if (format.value !== (selectedPostForEdit.value.format ?? 'feed')) payload.format = format.value
 
     await updatePost(selectedPostForEdit.value.id, payload)
     closeEditPostModal()

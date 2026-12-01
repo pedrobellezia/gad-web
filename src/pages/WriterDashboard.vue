@@ -277,6 +277,7 @@ import MediaDetailModal from '@/components/MediaDetailModal.vue'
 import { useMedia } from '@/composables/useMedia'
 import PostStatusSummary from '@/components/PostStatusSummary.vue'
 import { countByStatus } from '@/utils/postStatus'
+import { formatIssue } from '@/utils/postFormat'
 
 const { confirmDialog } = useDialog()
 const currentSection = useDashboardSection(['posts', 'medias', 'agency', 'profile'] as const, 'posts')
@@ -323,6 +324,11 @@ onMounted(async () => {
 async function sendToReview(post: PostItem) {
   if (post.medias.length === 0) {
     showToast('O post precisa de pelo menos 1 mídia anexada para entrar em revisão!', 'error')
+    return
+  }
+  const issue = formatIssue(post.format, post.medias.map(pm => pm.media.media_type))
+  if (issue) {
+    showToast(issue, 'error')
     return
   }
   await updateStatus(post.id, 'review', post.version)

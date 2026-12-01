@@ -20,6 +20,8 @@
           />
         </div>
 
+        <PostFormatPicker v-model="formatModel" />
+
         <MemberPicker
           v-model="form.client_id"
           label="Cliente Destinatário *"
@@ -42,7 +44,10 @@
           v-model="selectedMedias"
           label="Mídias Anexadas (opcional no rascunho, obrigatório para revisão)"
           :library="medias"
+          :format="format"
         />
+
+        <ReelsHint v-if="showReelsHint" @convert="changeFormat('reels')" />
 
         <div class="flex gap-2 justify-end pt-2">
           <button type="button" @click="closeCreatePostModal" class="btn-secondary px-4 py-2 rounded-lg text-sm font-medium">
@@ -66,6 +71,9 @@ import { useMedia } from '@/composables/useMedia'
 import { X } from '@lucide/vue'
 import PostMediaPicker, { type SelectedMedia } from './PostMediaPicker.vue'
 import MemberPicker from './MemberPicker.vue'
+import PostFormatPicker from './PostFormatPicker.vue'
+import ReelsHint from './ReelsHint.vue'
+import { usePostFormatForm } from '@/composables/usePostFormatForm'
 
 const { createPostModalOpen, createPostPrefill, closeCreatePostModal } = useModals()
 const { createPost, isLoading } = usePosts()
@@ -84,6 +92,7 @@ watch(() => form.client_id, (id) => {
 })
 
 const selectedMedias = ref<SelectedMedia[]>([])
+const { format, formatModel, showReelsHint, changeFormat } = usePostFormatForm(selectedMedias, () => medias.value)
 
 // Marca que o formulário veio de uma duplicação, para limpar ao abrir uma criação comum
 const filledFromPrefill = ref(false)
@@ -93,6 +102,7 @@ function resetForm() {
   form.content = ''
   form.client_id = null
   selectedMedias.value = []
+  format.value = 'feed'
   clientInvalid.value = false
 }
 
@@ -114,6 +124,7 @@ watch(createPostModalOpen, (open) => {
     ? prefill.medias.filter(sm => available.has(sm.media_id))
     : prefill.medias
   selectedMedias.value = kept.map((sm, idx) => ({ media_id: sm.media_id, position: idx }))
+  format.value = prefill.format ?? 'feed'
   clientInvalid.value = false
   createPostPrefill.value = null
   filledFromPrefill.value = true
@@ -134,6 +145,7 @@ async function handleSubmit() {
       title: form.title,
       content: form.content,
       client_id: form.client_id,
+      format: format.value,
       medias: selectedMedias.value
     })
     closeCreatePostModal()

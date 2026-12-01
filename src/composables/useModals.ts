@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-import type { PostItem, MediaItem } from '@/types/api'
+import type { PostItem, MediaItem, PostFormat } from '@/types/api'
 
 const createPostModalOpen = ref(false)
 const editPostModalOpen = ref(false)
@@ -23,6 +23,7 @@ export interface CreatePostPrefill {
   title: string
   content: string
   client_id: string | null
+  format: PostFormat
   medias: { media_id: string; position: number }[]
 }
 const createPostPrefill = ref<CreatePostPrefill | null>(null)

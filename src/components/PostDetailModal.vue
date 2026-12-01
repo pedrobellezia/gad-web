@@ -6,6 +6,7 @@
         <div class="flex items-center gap-3">
           <h3 class="text-xl font-bold text-surface-900 dark:text-surface-50">{{ selectedPostForDetail.title }}</h3>
           <StatusBadge :status="selectedPostForDetail.status" />
+          <span class="text-sm text-surface-500 dark:text-surface-400">{{ POST_FORMAT_LABELS[selectedPostForDetail.format] ?? 'Post' }}</span>
         </div>
         <button @click="closePostDetailModal" class="p-1.5 hover:bg-surface-200/60 dark:hover:bg-surface-700/70 rounded-lg transition">
           <X class="w-5 h-5 text-surface-400" />
@@ -213,6 +214,7 @@ import MediaImage from './MediaImage.vue'
 import { formatBytes } from '@/utils/format'
 import type { CommentItem, PostItem } from '@/types/api'
 import { X, FileText, MessageCircle, History, Send, Trash2, Undo2, Edit, Copy, Users } from '@lucide/vue'
+import { POST_FORMAT_LABELS } from '@/utils/postFormat'
 
 const { confirmDialog } = useDialog()
 const { postDetailModalOpen, selectedPostForDetail, closePostDetailModal, openEditPostModal } = useModals()

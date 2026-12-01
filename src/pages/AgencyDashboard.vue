@@ -279,6 +279,7 @@ import type { AgencyMember, PostItem, PostStatus, InviteTokenItem } from '@/type
 import PostStatusSummary from '@/components/PostStatusSummary.vue'
 import { countByStatus } from '@/utils/postStatus'
 import {
+import { formatIssue } from '@/utils/postFormat'
   LayoutDashboard, Image, Key, Users, Activity,
   Plus, Edit, Trash2, Copy, HelpCircle, UserMinus, Sun, Moon
 } from '@lucide/vue'
@@ -324,6 +325,11 @@ function selectStatus(status: PostStatus) {
 async function sendToReview(post: PostItem) {
   if (post.medias.length === 0) {
     showToast('O post precisa de pelo menos 1 mídia anexada para entrar em revisão!', 'error')
+    return
+  }
+  const issue = formatIssue(post.format, post.medias.map(pm => pm.media.media_type))
+  if (issue) {
+    showToast(issue, 'error')
     return
   }
   await updateStatus(post.id, 'review', post.version)

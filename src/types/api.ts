@@ -102,10 +102,14 @@ export interface CommentItem {
 
 export type PostStatus = 'draft' | 'review' | 'approved' | 'denied' | 'published'
 
+// Formato de publicação no Instagram (API v1.2.0+): define quais mídias o post aceita
+export type PostFormat = 'feed' | 'reels'
+
 export interface PostItem {
   id: string
   title: string
   content: string
+  format: PostFormat
   status: PostStatus
   version: number
   agency_id: string | null

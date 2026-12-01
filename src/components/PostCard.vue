@@ -41,7 +41,13 @@
       </div>
 
       <span
-        v-if="post.medias.length > 1"
+        v-if="post.format === 'reels'"
+        class="absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-950/70 text-surface-50 text-[11px] font-semibold"
+      >
+        <Clapperboard class="w-3 h-3" />Reels
+      </span>
+      <span
+        v-else-if="post.medias.length > 1"
         class="absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-950/70 text-surface-50 text-[11px] font-semibold"
         :title="`${post.medias.length} mídias`"
       >
@@ -76,7 +82,7 @@ import StatusBadge from './StatusBadge.vue'
 import MediaImage from './MediaImage.vue'
 import UserChip from './UserChip.vue'
 import type { PostItem } from '@/types/api'
-import { ImageOff, Layers, MessageCircle } from '@lucide/vue'
+import { Clapperboard, ImageOff, Layers, MessageCircle } from '@lucide/vue'
 
 const props = defineProps<{ post: PostItem }>()
 const emit = defineEmits<{ open: [post: PostItem] }>()
