@@ -1,7 +1,7 @@
 import type { MediaType, PostFormat } from '@/types/api'
 
 // Limite do Instagram para carrossel (igual ao da API)
-export const FEED_MAX_MEDIAS = 10
+export const FEED_MAX_MEDIAS = 20
 
 export const POST_FORMAT_LABELS: Record<PostFormat, string> = {
   feed: 'Post',
