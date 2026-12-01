@@ -22,6 +22,7 @@ export function usePostDuplication() {
       content: post.content,
       client_id: post.client_id,
       format: post.format,
+      cover_media_id: post.cover_media?.id ?? null,
       medias: [...post.medias]
         .sort((a, b) => a.position - b.position)
         .map((pm, idx) => ({ media_id: pm.media.id, position: idx }))

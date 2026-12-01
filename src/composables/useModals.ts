@@ -24,6 +24,7 @@ export interface CreatePostPrefill {
   content: string
   client_id: string | null
   format: PostFormat
+  cover_media_id?: string | null
   medias: { media_id: string; position: number }[]
 }
 const createPostPrefill = ref<CreatePostPrefill | null>(null)

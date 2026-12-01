@@ -11,6 +11,7 @@ export interface CreatePostPayload {
   content: string
   client_id: string
   format?: PostFormat
+  cover_media_id?: string | null
   medias?: PostMediaPayload[]
 }
 
@@ -19,6 +20,7 @@ export interface UpdatePostPayload {
   content?: string
   client_id?: string | null
   format?: PostFormat
+  cover_media_id?: string | null
   version: number
   medias?: PostMediaPayload[]
 }

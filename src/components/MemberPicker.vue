@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="flex items-center justify-between mb-1.5">
-      <label class="block text-sm font-medium text-surface-700 dark:text-surface-200">{{ label }}</label>
+      <label class="block text-sm font-medium text-surface-700 dark:text-surface-200">{{ label }}<span v-if="required" class="text-danger dark:text-red-400" aria-hidden="true"> *</span></label>
       <span v-if="invalid" class="text-xs text-danger dark:text-red-400">Selecione um {{ noun }}</span>
     </div>
 
@@ -84,6 +84,8 @@ const props = withDefaults(defineProps<{
   // Quando informado, exibe a opção de deixar o post sem cliente
   noneLabel?: string
   invalid?: boolean
+  // Exibe o asterisco vermelho de campo obrigatório
+  required?: boolean
 }>(), { noun: 'cliente' })
 
 const model = defineModel<string | null>({ required: true })

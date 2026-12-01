@@ -10,7 +10,7 @@
 
       <form @submit.prevent="handleSubmit" class="space-y-4">
         <div>
-          <label class="block text-sm font-medium text-surface-700 dark:text-surface-200 mb-1">Título do Post *</label>
+          <label class="block text-sm font-medium text-surface-700 dark:text-surface-200 mb-1">Título do Post <span class="text-danger dark:text-red-400" aria-hidden="true">*</span></label>
           <input
             v-model="form.title"
             type="text"
@@ -24,13 +24,14 @@
 
         <MemberPicker
           v-model="form.client_id"
-          label="Cliente Destinatário *"
+          label="Cliente Destinatário"
+          required
           :members="clients"
           :invalid="clientInvalid"
         />
 
         <div>
-          <label class="block text-sm font-medium text-surface-700 dark:text-surface-200 mb-1">Conteúdo do Post (Texto/Legenda) *</label>
+          <label class="block text-sm font-medium text-surface-700 dark:text-surface-200 mb-1">Conteúdo do Post (Texto/Legenda) <span class="text-danger dark:text-red-400" aria-hidden="true">*</span></label>
           <textarea
             v-model="form.content"
             required
@@ -48,6 +49,8 @@
         />
 
         <ReelsHint v-if="showReelsHint" @convert="changeFormat('reels')" />
+
+        <ReelsCoverPicker v-if="format === 'reels'" v-model="coverMediaId" :library="medias" />
 
         <div class="flex gap-2 justify-end pt-2">
           <button type="button" @click="closeCreatePostModal" class="btn-secondary px-4 py-2 rounded-lg text-sm font-medium">
@@ -73,6 +76,7 @@ import PostMediaPicker, { type SelectedMedia } from './PostMediaPicker.vue'
 import MemberPicker from './MemberPicker.vue'
 import PostFormatPicker from './PostFormatPicker.vue'
 import ReelsHint from './ReelsHint.vue'
+import ReelsCoverPicker from './ReelsCoverPicker.vue'
 import { usePostFormatForm } from '@/composables/usePostFormatForm'
 
 const { createPostModalOpen, createPostPrefill, closeCreatePostModal } = useModals()
@@ -92,7 +96,7 @@ watch(() => form.client_id, (id) => {
 })
 
 const selectedMedias = ref<SelectedMedia[]>([])
-const { format, formatModel, showReelsHint, changeFormat } = usePostFormatForm(selectedMedias, () => medias.value)
+const { format, coverMediaId, formatModel, showReelsHint, changeFormat } = usePostFormatForm(selectedMedias, () => medias.value)
 
 // Marca que o formulário veio de uma duplicação, para limpar ao abrir uma criação comum
 const filledFromPrefill = ref(false)
@@ -103,6 +107,7 @@ function resetForm() {
   form.client_id = null
   selectedMedias.value = []
   format.value = 'feed'
+  coverMediaId.value = null
   clientInvalid.value = false
 }
 
@@ -125,6 +130,7 @@ watch(createPostModalOpen, (open) => {
     : prefill.medias
   selectedMedias.value = kept.map((sm, idx) => ({ media_id: sm.media_id, position: idx }))
   format.value = prefill.format ?? 'feed'
+  coverMediaId.value = format.value === 'reels' ? prefill.cover_media_id ?? null : null
   clientInvalid.value = false
   createPostPrefill.value = null
   filledFromPrefill.value = true
@@ -146,6 +152,7 @@ async function handleSubmit() {
       content: form.content,
       client_id: form.client_id,
       format: format.value,
+      cover_media_id: format.value === 'reels' ? coverMediaId.value : null,
       medias: selectedMedias.value
     })
     closeCreatePostModal()

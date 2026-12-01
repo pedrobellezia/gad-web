@@ -87,6 +87,20 @@
               </div>
             </div>
           </div>
+
+          <div v-if="selectedPostForDetail.format === 'reels'">
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-surface-500 dark:text-surface-400 mb-2">Capa do Reels</h4>
+            <button
+              v-if="selectedPostForDetail.cover_media"
+              type="button"
+              @click="openMediaViewer(selectedPostForDetail.cover_media)"
+              class="w-24 aspect-[9/16] rounded-xl overflow-hidden border border-surface-200 dark:border-surface-700/80 bg-surface-200 dark:bg-surface-900 cursor-zoom-in"
+              :title="`Ver ${selectedPostForDetail.cover_media.alias}`"
+            >
+              <MediaImage :media-id="selectedPostForDetail.cover_media.id" :alt="selectedPostForDetail.cover_media.alias" />
+            </button>
+            <p v-else class="text-sm text-surface-500 dark:text-surface-400">Sem capa: o Instagram usa o primeiro quadro do vídeo.</p>
+          </div>
         </div>
 
         <!-- TAB 2: Comments -->

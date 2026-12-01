@@ -10,7 +10,7 @@
 
       <form @submit.prevent="handleSubmit" class="space-y-4">
         <div>
-          <label class="block text-sm font-medium text-surface-700 dark:text-surface-200 mb-1">Senha Atual *</label>
+          <label class="block text-sm font-medium text-surface-700 dark:text-surface-200 mb-1">Senha Atual <span class="text-danger dark:text-red-400" aria-hidden="true">*</span></label>
           <input
             v-model="currentPassword"
             type="password"
@@ -19,7 +19,7 @@
           />
         </div>
         <div>
-          <label class="block text-sm font-medium text-surface-700 dark:text-surface-200 mb-1">Nova Senha *</label>
+          <label class="block text-sm font-medium text-surface-700 dark:text-surface-200 mb-1">Nova Senha <span class="text-danger dark:text-red-400" aria-hidden="true">*</span></label>
           <input
             v-model="newPassword"
             type="password"

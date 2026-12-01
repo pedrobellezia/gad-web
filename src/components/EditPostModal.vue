@@ -20,7 +20,7 @@
         <PostFormatPicker v-model="formatModel" :disabled="selectedPostForEdit.status !== 'draft'" />
 
         <div>
-          <label class="block text-sm font-medium text-surface-700 dark:text-surface-200 mb-1">Título do Post *</label>
+          <label class="block text-sm font-medium text-surface-700 dark:text-surface-200 mb-1">Título do Post <span class="text-danger dark:text-red-400" aria-hidden="true">*</span></label>
           <input
             v-model="form.title"
             type="text"
@@ -30,7 +30,7 @@
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-surface-700 dark:text-surface-200 mb-1">Conteúdo do Post *</label>
+          <label class="block text-sm font-medium text-surface-700 dark:text-surface-200 mb-1">Conteúdo do Post <span class="text-danger dark:text-red-400" aria-hidden="true">*</span></label>
           <textarea
             v-model="form.content"
             required
@@ -50,6 +50,13 @@
         <ReelsHint
           v-if="showReelsHint && selectedPostForEdit.status === 'draft'"
           @convert="changeFormat('reels')"
+        />
+
+        <ReelsCoverPicker
+          v-if="format === 'reels'"
+          v-model="coverMediaId"
+          :library="medias"
+          :known="selectedPostForEdit.cover_media"
         />
 
         <div class="flex gap-2 justify-end pt-2">
@@ -74,6 +81,7 @@ import { X, AlertCircle } from '@lucide/vue'
 import PostMediaPicker, { type SelectedMedia } from './PostMediaPicker.vue'
 import PostFormatPicker from './PostFormatPicker.vue'
 import ReelsHint from './ReelsHint.vue'
+import ReelsCoverPicker from './ReelsCoverPicker.vue'
 import { usePostFormatForm } from '@/composables/usePostFormatForm'
 import type { PostFormat } from '@/types/api'
 
@@ -88,7 +96,7 @@ const form = reactive({
 
 const selectedMedias = ref<SelectedMedia[]>([])
 const knownMedias = computed(() => selectedPostForEdit.value?.medias.map(pm => pm.media) ?? [])
-const { format, formatModel, showReelsHint, changeFormat } = usePostFormatForm(
+const { format, coverMediaId, formatModel, showReelsHint, changeFormat } = usePostFormatForm(
   selectedMedias,
   () => [...medias.value, ...knownMedias.value]
 )
@@ -98,6 +106,7 @@ watch(selectedPostForEdit, (post) => {
     form.title = post.title
     form.content = post.content
     format.value = post.format ?? 'feed'
+    coverMediaId.value = post.cover_media?.id ?? null
     selectedMedias.value = [...post.medias]
       .sort((a, b) => a.position - b.position)
       .map((pm, idx) => ({ media_id: pm.media.id, position: idx }))
@@ -114,6 +123,7 @@ async function handleSubmit() {
       version: number
       medias: { media_id: string; position: number }[]
       format?: PostFormat
+      cover_media_id?: string | null
     } = {
       title: form.title,
       content: form.content,
@@ -121,6 +131,10 @@ async function handleSubmit() {
       version: selectedPostForEdit.value.version
     }
     if (format.value !== (selectedPostForEdit.value.format ?? 'feed')) payload.format = format.value
+    // Ao virar Post a API já retira a capa; só envia quando a capa muda no Reels
+    if (format.value === 'reels' && coverMediaId.value !== (selectedPostForEdit.value.cover_media?.id ?? null)) {
+      payload.cover_media_id = coverMediaId.value
+    }
 
     await updatePost(selectedPostForEdit.value.id, payload)
     closeEditPostModal()

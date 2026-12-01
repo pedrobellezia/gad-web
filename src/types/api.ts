@@ -110,6 +110,8 @@ export interface PostItem {
   title: string
   content: string
   format: PostFormat
+  // Capa opcional do Reels (API v1.3.0+)
+  cover_media?: MediaItem | null
   status: PostStatus
   version: number
   agency_id: string | null

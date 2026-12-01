@@ -7,6 +7,7 @@ import { useToast } from './useToast'
 /**
  * Estado do formato no formulário de post (criar e editar).
  * Ao trocar para Reels, mantém só o primeiro vídeo selecionado e avisa o que saiu.
+ * Ao voltar para Post, a capa sai.
  */
 export function usePostFormatForm(
   selectedMedias: Ref<SelectedMedia[]>,
@@ -14,6 +15,8 @@ export function usePostFormatForm(
 ) {
   const { showToast } = useToast()
   const format = ref<PostFormat>('feed')
+  // Capa opcional, só no Reels
+  const coverMediaId = ref<string | null>(null)
 
   function typeOf(id: string): MediaType | undefined {
     return lookup().find(m => m.id === id)?.media_type
@@ -40,6 +43,7 @@ export function usePostFormatForm(
         )
       }
     }
+    if (next !== 'reels') coverMediaId.value = null
     format.value = next
   }
 
@@ -49,5 +53,5 @@ export function usePostFormatForm(
     set: changeFormat
   })
 
-  return { format, formatModel, mediaTypes, showReelsHint, changeFormat }
+  return { format, coverMediaId, formatModel, mediaTypes, showReelsHint, changeFormat }
 }

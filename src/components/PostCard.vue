@@ -94,6 +94,8 @@ function emptyText(recorded: string | null | undefined, fallback: string): strin
 }
 
 const coverMedia = computed(() => {
+  // Reels com capa: mostra a capa, como no grid do Instagram
+  if (props.post.format === 'reels' && props.post.cover_media) return props.post.cover_media
   if (props.post.medias.length === 0) return null
   return [...props.post.medias].sort((a, b) => a.position - b.position)[0].media
 })
