@@ -14,6 +14,7 @@
           <div>
             <h3 class="text-base font-semibold text-surface-900 dark:text-surface-50">{{ title }}</h3>
             <p class="text-xs text-surface-500 dark:text-surface-400 mt-0.5">{{ hintText }}</p>
+            <p v-if="hiddenText" class="text-xs text-surface-500 dark:text-surface-400 mt-0.5">{{ hiddenText }}</p>
           </div>
           <button
             type="button"
@@ -118,7 +119,8 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Check, Maximize2, Search, X } from '@lucide/vue'
 import MediaImage from './MediaImage.vue'
 import { useMediaViewer } from '@/composables/useMediaViewer'
-import type { MediaItem, MediaType } from '@/types/api'
+import type { MediaItem, MediaType, MediaUse } from '@/types/api'
+import { MEDIA_USE_LABELS, fitsUse } from '@/utils/mediaUse'
 
 /**
  * Popup de busca e seleção de mídias da biblioteca.
@@ -130,6 +132,8 @@ const props = withDefaults(defineProps<{
   // IDs já escolhidos, na ordem
   selected: string[]
   type?: MediaType
+  // Uso no Instagram: esconde as mídias que não servem para ele
+  use?: MediaUse
   max?: number
   title?: string
   confirmLabel?: string
@@ -180,9 +184,26 @@ function normalize(text: string): string {
   return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 }
 
-const available = computed(() => {
+const ofType = computed(() => {
   const kind = props.type ?? (typeFilter.value === 'all' ? null : typeFilter.value)
   return kind ? props.library.filter(m => m.media_type === kind) : props.library
+})
+
+// Já escolhidas continuam visíveis, para poderem ser desmarcadas
+const available = computed(() => {
+  const use = props.use
+  if (!use) return ofType.value
+  return ofType.value.filter(m => fitsUse(m, use) || props.selected.includes(m.id))
+})
+
+const hiddenText = computed(() => {
+  if (!props.use) return ''
+  const hidden = ofType.value.length - available.value.length
+  if (hidden <= 0) return ''
+  const label = MEDIA_USE_LABELS[props.use]
+  return hidden === 1
+    ? `1 mídia oculta: não serve para ${label} no Instagram.`
+    : `${hidden} mídias ocultas: não servem para ${label} no Instagram.`
 })
 
 const filtered = computed(() => {

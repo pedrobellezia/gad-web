@@ -39,6 +39,7 @@
       :library="library"
       :selected="model.map(sm => sm.media_id)"
       :type="isReels ? 'video' : undefined"
+      :use="isReels ? 'reels' : 'carousel'"
       :max="isReels ? 1 : FEED_MAX_MEDIAS"
       :title="isReels ? 'Escolher vídeo do Reels' : 'Escolher mídias do post'"
       :confirm-label="isReels ? 'Usar vídeo' : 'Usar mídias'"

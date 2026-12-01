@@ -34,6 +34,7 @@
       :library="library"
       :selected="model ? [model] : []"
       type="image"
+      use="cover"
       :max="1"
       title="Escolher capa do Reels"
       confirm-label="Usar como capa"

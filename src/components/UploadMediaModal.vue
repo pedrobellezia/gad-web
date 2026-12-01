@@ -65,6 +65,9 @@
               placeholder="Ex: banner-promocional-instagram"
               class="w-full px-3 py-1.5 rounded-lg border border-surface-300 dark:border-surface-600 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-200 dark:focus:ring-brand-500/25 outline-none text-xs bg-surface-50 dark:bg-surface-950/60 text-surface-800 dark:text-surface-100 placeholder:text-surface-400 dark:placeholder:text-surface-500"
             />
+              <p v-if="fileErrors[previews[index]]" class="text-xs text-danger dark:text-red-400 leading-snug">
+                {{ fileErrors[previews[index]] }}
+              </p>
             </div>
           </div>
         </div>
@@ -107,10 +110,14 @@ function releasePreviews() {
   previews.value = []
 }
 
+// Motivo da recusa de cada arquivo, pela URL da prévia (única por arquivo)
+const fileErrors = ref<Record<string, string>>({})
+
 function resetSelection() {
   releasePreviews()
   files.value = []
   aliases.value = []
+  fileErrors.value = {}
 }
 
 function toAlias(name: string): string {
@@ -131,6 +138,7 @@ function handleFileSelection(event: Event) {
 
 function removeFile(index: number) {
   URL.revokeObjectURL(previews.value[index])
+  delete fileErrors.value[previews.value[index]]
   files.value.splice(index, 1)
   aliases.value.splice(index, 1)
   previews.value.splice(index, 1)
@@ -142,9 +150,29 @@ onBeforeUnmount(releasePreviews)
 async function handleSubmit() {
   if (files.value.length === 0) return
   try {
-    await uploadFiles(files.value, aliases.value)
-    resetSelection()
-    closeUploadMediaModal()
+    const res = await uploadFiles(files.value, aliases.value)
+    const errors: { alias: string; message: string }[] = res?.errors ?? []
+    if (errors.length === 0) {
+      resetSelection()
+      closeUploadMediaModal()
+      return
+    }
+    keepOnlyFailed(errors)
   } catch {}
+}
+
+// Os enviados saem da lista; os recusados ficam com o motivo, para trocar o arquivo
+function keepOnlyFailed(errors: { alias: string; message: string }[]) {
+  const failed = new Map<number, string>()
+  for (const err of errors) {
+    const index = aliases.value.findIndex((a, i) => a === err.alias && !failed.has(i))
+    if (index !== -1) failed.set(index, err.message)
+  }
+  const keep = [...failed.keys()].sort((a, b) => a - b)
+  previews.value.forEach((url, i) => { if (!failed.has(i)) URL.revokeObjectURL(url) })
+  files.value = keep.map(i => files.value[i])
+  aliases.value = keep.map(i => aliases.value[i])
+  previews.value = keep.map(i => previews.value[i])
+  fileErrors.value = Object.fromEntries(keep.map((i, n) => [previews.value[n], failed.get(i)!]))
 }
 </script>

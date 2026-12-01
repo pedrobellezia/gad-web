@@ -69,6 +69,9 @@ export type ProfileResponse = Agency | ClientProfile | WriterProfile | DesignerP
 
 export type MediaType = 'image' | 'video'
 
+// Usos de uma mídia no Instagram: post de 1 imagem, item de carrossel, vídeo do Reels e capa
+export type MediaUse = 'feed' | 'carousel' | 'reels' | 'cover'
+
 export interface MediaItem {
   id: string
   designer_id: string | null
@@ -81,6 +84,11 @@ export interface MediaItem {
   mime_type: string
   size_bytes: number
   url?: string | null
+  // Medidas e usos do Instagram em que a mídia serve (API v1.5.0+)
+  width?: number | null
+  height?: number | null
+  duration_ms?: number | null
+  compatible_uses?: MediaUse[]
 }
 
 export interface PostMediaItem {
