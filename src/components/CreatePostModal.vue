@@ -9,6 +9,8 @@
       </div>
 
       <form @submit.prevent="handleSubmit" class="space-y-4">
+        <PostFormatPicker v-model="formatModel" />
+
         <div>
           <label class="block text-sm font-medium text-surface-700 dark:text-surface-200 mb-1">Título do Post <span class="text-danger dark:text-red-400" aria-hidden="true">*</span></label>
           <input
@@ -19,8 +21,6 @@
             class="w-full px-4 py-2.5 rounded-lg border border-surface-300 dark:border-surface-600 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-200 dark:focus:ring-brand-500/25 outline-none text-sm bg-surface-50 dark:bg-surface-900 text-surface-800 dark:text-surface-100 placeholder:text-surface-400 dark:placeholder:text-surface-500"
           />
         </div>
-
-        <PostFormatPicker v-model="formatModel" />
 
         <MemberPicker
           v-model="form.client_id"
