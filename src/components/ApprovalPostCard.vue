@@ -26,25 +26,17 @@
         {{ post.comments.length > 0 ? `Ver detalhes e ${post.comments.length} ${post.comments.length === 1 ? 'comentário' : 'comentários'}` : 'Ver detalhes e comentar' }}
       </button>
 
-      <!-- Ações: os botões quando o post espera decisão; senão o status, na mesma altura -->
-      <div class="mt-auto pt-5">
-        <div v-if="post.status === 'review'" class="grid grid-cols-2 gap-2.5">
-          <button type="button" class="btn-success col-span-2 py-3 rounded-lg text-sm font-semibold" @click="emit('approve', post)">
-            Aprovar
-          </button>
-          <button type="button" class="btn-secondary py-3 rounded-lg text-sm font-semibold" @click="emit('request-changes', post)">
-            Solicitar alteração
-          </button>
-          <button type="button" class="btn-danger py-3 rounded-lg text-sm font-semibold" @click="emit('deny', post)">
-            Reprovar
-          </button>
-        </div>
-        <div v-else class="min-h-[6.125rem] flex flex-col justify-center gap-2 border-t border-surface-200 dark:border-surface-800 pt-4">
-          <StatusBadge :status="post.status" class="self-start" />
-          <p v-if="post.status === 'changes_requested'" class="text-sm text-surface-600 dark:text-surface-400">
-            A equipe está ajustando o post. Ele volta para "Para aprovar" quando for reenviado.
-          </p>
-        </div>
+      <!-- Ações: só quando o post espera a decisão do cliente -->
+      <div v-if="post.status === 'review'" class="mt-auto pt-5 grid grid-cols-2 gap-2.5">
+        <button type="button" class="btn-success col-span-2 py-3 rounded-lg text-sm font-semibold" @click="emit('approve', post)">
+          Aprovar
+        </button>
+        <button type="button" class="btn-secondary py-3 rounded-lg text-sm font-semibold" @click="emit('request-changes', post)">
+          Solicitar alteração
+        </button>
+        <button type="button" class="btn-danger py-3 rounded-lg text-sm font-semibold" @click="emit('deny', post)">
+          Reprovar
+        </button>
       </div>
     </div>
   </article>
@@ -54,7 +46,6 @@
 import PostMediaCarousel from './PostMediaCarousel.vue'
 import UserChip from './UserChip.vue'
 import PostLastComment from './PostLastComment.vue'
-import StatusBadge from './StatusBadge.vue'
 import type { PostItem } from '@/types/api'
 
 defineProps<{ post: PostItem }>()
