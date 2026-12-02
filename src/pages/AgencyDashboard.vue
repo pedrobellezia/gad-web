@@ -1,285 +1,168 @@
 <template>
-  <div class="h-screen bg-surface-100/70 dark:bg-surface-900 text-surface-800 dark:text-surface-100 antialiased flex overflow-hidden transition-colors duration-200">
-    <!-- Sidebar -->
-    <aside class="w-64 bg-surface-50 dark:bg-surface-950/80 border-r border-surface-200 dark:border-surface-800 flex flex-col shrink-0 transition-colors duration-200">
-      <div class="px-5 py-4 border-b border-surface-200 dark:border-surface-800 flex items-center justify-between">
-        <router-link to="/" class="flex items-center gap-2 group">
-          <span class="font-extrabold text-brand-600 dark:text-brand-400 text-2xl tracking-tight">GAD</span>
-        </router-link>
+  <DashboardShell v-model="currentSection" :items="navItems">
+    <!-- Posts -->
+    <section v-if="currentSection === 'overview'">
+      <PageHeader title="Posts" description="Tudo o que a equipe está produzindo para os clientes da agência." />
 
-        <button
-          type="button"
-          @click="toggleTheme"
-          class="btn-secondary p-2 rounded-lg text-xs font-semibold inline-flex items-center justify-center"
-          :title="isDark ? 'Mudar para Modo Claro' : 'Mudar para Modo Escuro'"
-        >
-          <Sun v-if="isDark" class="w-4 h-4 text-mint-400" />
-          <Moon v-else class="w-4 h-4 text-brand-600" />
-        </button>
-      </div>
+      <PostStatusSummary class="mb-6" :counts="statusCounts" :total="posts.length" :active="activeFilter" @select="setFilter" />
 
-      <nav class="flex-1 py-4 px-3 space-y-1">
-        <button
-          @click="currentSection = 'overview'"
-          :class="['nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-left transition', { active: currentSection === 'overview' }]"
-        >
-          <LayoutDashboard class="w-4 h-4" />Visão Geral
-        </button>
-        <button
-          @click="currentSection = 'medias'"
-          :class="['nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-left transition', { active: currentSection === 'medias' }]"
-        >
-          <Image class="w-4 h-4" />Biblioteca de Mídias
-        </button>
-        <button
-          @click="currentSection = 'tokens'"
-          :class="['nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-left transition', { active: currentSection === 'tokens' }]"
-        >
-          <Key class="w-4 h-4" />Tokens de Convite
-        </button>
-        <button
-          @click="currentSection = 'members'"
-          :class="['nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-left transition', { active: currentSection === 'members' }]"
-        >
-          <Users class="w-4 h-4" />Membros da Equipe
-        </button>
-        <button
-          @click="currentSection = 'activity'"
-          :class="['nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-left transition', { active: currentSection === 'activity' }]"
-        >
-          <Activity class="w-4 h-4" />Atividades
-        </button>
-      </nav>
+      <p v-if="filteredPosts.length === 0" class="py-16 text-center text-sm text-surface-500 dark:text-surface-400">
+        {{ activeFilter === 'all' ? 'Nenhum post ainda. Os redatores criam os posts no painel deles.' : 'Nenhum post com esse status.' }}
+      </p>
 
-      <SidebarUserFooter />
-    </aside>
-
-    <!-- Main Content -->
-    <main class="flex-1 overflow-auto p-8 bg-surface-100/70 dark:bg-surface-900 transition-colors duration-200">
-      <!-- Section: Overview -->
-      <div v-if="currentSection === 'overview'" class="fade-in">
-        <div class="flex items-center justify-between mb-8">
-          <div>
-            <h1 class="text-2xl font-bold text-surface-900 dark:text-surface-50">Painel Geral da Agência</h1>
-            <p class="text-sm text-surface-500 dark:text-surface-400">Acompanhamento de postagens, membros e mídias</p>
-          </div>
-        </div>
-
-        <PostStatusSummary
-          class="mb-8"
-          :counts="statusCounts"
-          :active="activeFilter === 'all' ? null : activeFilter"
-          @select="selectStatus"
-        />
-      </div>
-
-      <!-- Section: Posts -->
-      <div v-if="currentSection === 'overview'" class="fade-in mb-8">
-        <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
-          <h2 class="text-lg font-bold text-surface-900 dark:text-surface-50">Lista de Publicações</h2>
-          <div class="flex flex-wrap gap-1.5 bg-surface-50 dark:bg-surface-800/90 border border-surface-200 dark:border-surface-700/80 p-1 rounded-lg text-xs">
+      <div v-else class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
+        <PostCard v-for="post in filteredPosts" :key="post.id" :post="post" @open="openPostDetailModal">
+          <template #actions>
+            <span v-if="post.status === 'denied'" class="flex-1 text-xs text-surface-500 dark:text-surface-400">Reprovado pelo cliente</span>
             <button
-              v-for="st in filterOptions"
-              :key="st.value"
-              @click="setFilter(st.value)"
-              :class="['px-2.5 py-1 rounded-md font-medium transition', activeFilter === st.value ? 'bg-brand-500 text-white' : 'text-surface-600 dark:text-surface-400 hover:text-surface-900 dark:hover:text-surface-100']"
+              v-else-if="post.status === 'draft'"
+              @click="sendToReview(post)"
+              class="btn-primary flex-1 px-3 py-1.5 rounded-lg text-xs font-semibold"
             >
-              {{ st.label }}
+              Enviar para revisão
             </button>
-          </div>
-        </div>
-
-        <div v-if="filteredPosts.length === 0" class="bg-surface-50 dark:bg-surface-800/85 rounded-xl p-8 border border-surface-200 dark:border-surface-700/80 text-center text-sm text-surface-500 dark:text-surface-400">
-          Nenhum post encontrado com o filtro selecionado.
-        </div>
-
-        <div v-else class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
-          <PostCard v-for="post in filteredPosts" :key="post.id" :post="post" @open="openPostDetailModal">
-            <template #actions>
-              <span v-if="post.status === 'denied'" class="flex-1 text-xs text-surface-500 dark:text-surface-400">Reprovado pelo cliente</span>
-              <button
-                v-else-if="post.status === 'draft'"
-                @click="sendToReview(post)"
-                class="flex-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-500 hover:bg-amber-600 text-white transition shadow-xs"
-              >
-                Enviar p/ Revisão
-              </button>
-              <span v-else-if="post.status === 'review'" class="flex-1 text-xs text-surface-500 dark:text-surface-400">Aguardando o cliente</span>
-              <PostPublishActions v-else :post="post" @publish="openPublish" />
-              <button
-                v-if="canDelete(post)"
-                @click="handleDeletePost(post.id)"
-                class="p-2 text-surface-500 dark:text-surface-400 hover:text-danger dark:hover:text-red-400 rounded-lg hover:bg-red-50 dark:hover:bg-red-500/15 transition"
-                title="Excluir post"
-              >
-                <Trash2 class="w-4 h-4" />
-              </button>
-            </template>
-          </PostCard>
-        </div>
-      </div>
-
-      <!-- Section: Medias -->
-      <div v-if="currentSection === 'medias'" class="fade-in mb-8">
-        <div class="flex items-center justify-between mb-6">
-          <div>
-            <h2 class="text-xl font-bold text-surface-900 dark:text-surface-50">Biblioteca de Mídias da Agência</h2>
-            <p class="text-sm text-surface-500 dark:text-surface-400">Gerenciamento de mídias enviadas pelos designers</p>
-          </div>
-        </div>
-
-        <MediaLibraryGrid :medias="medias">
-          <template #actions="{ media }">
+            <span v-else-if="post.status === 'review'" class="flex-1 text-xs text-surface-500 dark:text-surface-400">Aguardando o cliente</span>
+            <PostPublishActions v-else :post="post" @publish="openPublish" />
             <button
-              type="button"
-              @click="openMediaDetailModal(media)"
-              class="btn-secondary px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 shrink-0"
+              v-if="canDelete(post)"
+              @click="handleDeletePost(post.id)"
+              class="p-2 text-surface-500 dark:text-surface-400 hover:text-red-600 dark:hover:text-red-400 rounded-lg hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors"
+              title="Excluir post"
+              aria-label="Excluir post"
             >
-              <Edit class="w-3.5 h-3.5" />Editar
+              <Trash2 class="w-4 h-4" />
             </button>
           </template>
-        </MediaLibraryGrid>
+        </PostCard>
       </div>
+    </section>
 
-      <!-- Section: Tokens -->
-      <div v-if="currentSection === 'tokens'" class="fade-in mb-8">
-        <div class="flex items-center justify-between mb-6">
-          <div class="flex items-center gap-2">
-            <h2 class="text-xl font-bold text-surface-900 dark:text-surface-50">Tokens de Convite</h2>
-            <!-- Ajuda: explica o token ao passar o mouse (ou ao focar pelo teclado) -->
-            <div class="relative group">
-              <button
-                type="button"
-                class="p-1 rounded-full text-surface-400 hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 transition"
-                aria-label="Como funcionam os tokens de convite"
-                aria-describedby="token-help"
-              >
-                <HelpCircle class="w-4 h-4" />
-              </button>
-              <div
-                id="token-help"
-                role="tooltip"
-                class="invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 transition absolute left-0 top-full mt-2 z-20 w-72 p-3 rounded-lg bg-surface-900 dark:bg-surface-700 text-surface-50 text-xs leading-relaxed shadow-lg"
-              >
-                <p class="font-semibold mb-1">Como funciona</p>
-                <ul class="list-disc pl-4 space-y-0.5">
-                  <li>Gere um token e envie para o cliente, redator ou designer que vai entrar na agência.</li>
-                  <li>A pessoa digita o código no painel dela, na área de vínculo com a agência.</li>
-                  <li>Cada token vincula uma pessoa só e some da lista depois de usado.</li>
-                  <li>Vale por 7 dias. Depois disso, gere outro.</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-          <button @click="handleGenerateToken" :disabled="isGeneratingToken" class="btn-primary px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-1.5 disabled:opacity-50">
-            <Plus class="w-4 h-4" />Gerar token
+    <!-- Biblioteca -->
+    <section v-if="currentSection === 'medias'">
+      <PageHeader title="Biblioteca" description="Artes e vídeos que os designers subiram para a agência." />
+
+      <MediaLibraryGrid :medias="medias">
+        <template #actions="{ media }">
+          <button
+            type="button"
+            @click="openMediaDetailModal(media)"
+            class="btn-secondary px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 shrink-0"
+          >
+            <Edit class="w-3.5 h-3.5" />Editar
           </button>
-        </div>
+        </template>
+      </MediaLibraryGrid>
+    </section>
 
-        <div v-if="tokens.length === 0" class="bg-surface-50 dark:bg-surface-800/85 rounded-xl p-8 border border-surface-200 dark:border-surface-700/80 text-center text-sm text-surface-500 dark:text-surface-400">
-          Nenhum token ativo no momento. Clique acima para gerar.
-        </div>
+    <!-- Equipe: convites (tokens) e membros -->
+    <section v-if="currentSection === 'members'">
+      <PageHeader title="Equipe" description="Clientes, redatores e designers da agência. Para trazer alguém, gere um convite e mande o código para a pessoa.">
+        <template #actions>
+          <button @click="handleGenerateToken" :disabled="isGeneratingToken" class="btn-primary px-4 py-2.5 rounded-lg text-sm font-semibold inline-flex items-center gap-1.5 disabled:opacity-50">
+            <Plus class="w-4 h-4" />Gerar convite
+          </button>
+        </template>
+      </PageHeader>
 
-        <div v-else class="flex flex-wrap gap-2">
-          <div
+      <div class="mb-12">
+        <h2 class="font-display text-base font-bold text-surface-900 dark:text-surface-50">Convites ativos</h2>
+        <p class="mt-1 text-sm text-surface-600 dark:text-surface-400 max-w-2xl">
+          A pessoa digita o código no painel dela para entrar na agência. Cada código vale para uma pessoa e por 7 dias.
+        </p>
+
+        <p v-if="tokens.length === 0" class="mt-4 text-sm text-surface-500 dark:text-surface-400">Nenhum convite ativo.</p>
+
+        <ul v-else class="mt-4 flex flex-wrap gap-2">
+          <li
             v-for="t in tokens"
             :key="t.token"
             :class="[
-              'inline-flex items-center gap-1 pl-3 pr-1 py-1 rounded-lg border bg-surface-50 dark:bg-surface-800/85 shadow-xs dark:shadow-card-dark transition',
-              t.token === lastToken ? 'border-brand-400 dark:border-brand-500/60 ring-2 ring-brand-200 dark:ring-brand-500/25' : 'border-surface-200 dark:border-surface-700/80'
+              'inline-flex items-center gap-1 pl-3 pr-1 py-1 rounded-lg border transition-colors',
+              t.token === lastToken ? 'border-brand-500 dark:border-brand-400 bg-brand-50 dark:bg-brand-500/10' : 'border-surface-300 dark:border-surface-700'
             ]"
           >
-            <code class="text-sm font-mono font-bold text-brand-600 dark:text-brand-300 mr-1">{{ t.token }}</code>
-            <span v-if="t.expires_at" class="text-[10px] text-surface-500 dark:text-surface-400 mr-1 whitespace-nowrap" :title="`Válido até ${formatTokenExpiry(t.expires_at)}`">{{ expiresInLabel(t) }}</span>
-            <button @click="copyToken(t.token)" class="p-1.5 rounded-md text-surface-500 hover:text-surface-800 hover:bg-surface-200/70 dark:text-surface-400 dark:hover:text-surface-100 dark:hover:bg-surface-700/70 transition" title="Copiar">
+            <code class="text-sm font-mono font-semibold text-surface-900 dark:text-surface-50 mr-1">{{ t.token }}</code>
+            <span v-if="t.expires_at" class="text-xs text-surface-500 dark:text-surface-400 mr-1 whitespace-nowrap" :title="`Válido até ${formatTokenExpiry(t.expires_at)}`">{{ expiresInLabel(t) }}</span>
+            <button @click="copyToken(t.token)" class="p-1.5 rounded-md text-surface-500 hover:text-surface-900 hover:bg-surface-200/70 dark:text-surface-400 dark:hover:text-surface-100 dark:hover:bg-surface-800 transition-colors" title="Copiar" aria-label="Copiar convite">
               <Copy class="w-3.5 h-3.5" />
             </button>
-            <button @click="handleDeleteToken(t.token)" class="p-1.5 rounded-md text-surface-500 hover:text-red-600 hover:bg-red-50 dark:text-surface-400 dark:hover:text-red-400 dark:hover:bg-red-500/10 transition" title="Excluir">
+            <button @click="handleDeleteToken(t.token)" class="p-1.5 rounded-md text-surface-500 hover:text-red-600 hover:bg-red-50 dark:text-surface-400 dark:hover:text-red-400 dark:hover:bg-red-500/10 transition-colors" title="Excluir" aria-label="Excluir convite">
               <Trash2 class="w-3.5 h-3.5" />
             </button>
-          </div>
-        </div>
+          </li>
+        </ul>
       </div>
 
-      <!-- Section: Members -->
-      <div v-if="currentSection === 'members'" class="fade-in">
-        <div class="flex items-center justify-between mb-6">
-          <div>
-            <h2 class="text-xl font-bold text-surface-900 dark:text-surface-50">Membros da Agência</h2>
-            <p class="text-sm text-surface-500 dark:text-surface-400">Clientes, Redatores e Designers vinculados</p>
-          </div>
-        </div>
-
-        <!-- Mesmo visual da aba de vínculo dos membros, com a ação de desvincular -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <MemberGroupCard
-            v-for="group in memberGroups"
-            :key="group.key"
-            :title="group.title"
-            :members="group.members"
-            :empty-text="group.emptyText"
-            :instagram-clickable="group.key === 'clients'"
-            @instagram="instagramClient = $event"
-          >
-            <template #actions="{ member }">
-              <button
-                v-if="group.key === 'clients'"
-                type="button"
-                role="switch"
-                :aria-checked="!!member.is_premium"
-                :disabled="premiumBusy === member.id"
-                @click="togglePremium(member)"
-                class="shrink-0 inline-flex items-center gap-1.5 text-xs text-surface-500 dark:text-surface-400 hover:text-surface-800 dark:hover:text-surface-100 disabled:opacity-50 transition"
-                :title="member.is_premium ? `Desativar o premium de ${member.user.name}` : `Ativar o premium de ${member.user.name}`"
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-x-10 gap-y-10">
+        <MemberGroupCard
+          v-for="group in memberGroups"
+          :key="group.key"
+          :title="group.title"
+          :members="group.members"
+          :empty-text="group.emptyText"
+          :instagram-clickable="group.key === 'clients'"
+          @instagram="instagramClient = $event"
+        >
+          <template #actions="{ member }">
+            <button
+              v-if="group.key === 'clients'"
+              type="button"
+              role="switch"
+              :aria-checked="!!member.is_premium"
+              :disabled="premiumBusy === member.id"
+              @click="togglePremium(member)"
+              class="shrink-0 inline-flex items-center gap-1.5 text-xs text-surface-500 dark:text-surface-400 hover:text-surface-800 dark:hover:text-surface-100 disabled:opacity-50 transition-colors"
+              :title="member.is_premium ? `Desativar o premium de ${member.user.name}` : `Ativar o premium de ${member.user.name}`"
+            >
+              <span
+                :class="[
+                  'relative inline-block w-7 h-4 rounded-full transition-colors',
+                  member.is_premium ? 'bg-brand-600 dark:bg-brand-500' : 'bg-surface-300 dark:bg-surface-600'
+                ]"
               >
                 <span
                   :class="[
-                    'relative inline-block w-7 h-4 rounded-full transition',
-                    member.is_premium ? 'bg-brand-500' : 'bg-surface-300 dark:bg-surface-600'
+                    'absolute top-0.5 w-3 h-3 rounded-full bg-white transition-all',
+                    member.is_premium ? 'left-3.5' : 'left-0.5'
                   ]"
-                >
-                  <span
-                    :class="[
-                      'absolute top-0.5 w-3 h-3 rounded-full bg-white shadow-xs transition-all',
-                      member.is_premium ? 'left-3.5' : 'left-0.5'
-                    ]"
-                  />
-                </span>
-                Premium
-              </button>
-              <button
-                type="button"
-                @click="handleUnlink(member.user.id, member.user.name)"
-                class="p-1.5 rounded-md text-surface-400 hover:text-red-600 hover:bg-red-50 dark:hover:text-red-400 dark:hover:bg-red-500/10 transition shrink-0"
-                :title="`Desvincular ${member.user.name}`"
-              >
-                <UserMinus class="w-4 h-4" />
-              </button>
-            </template>
-          </MemberGroupCard>
-        </div>
+                />
+              </span>
+              Premium
+            </button>
+            <button
+              type="button"
+              @click="handleUnlink(member.user.id, member.user.name)"
+              class="p-1.5 rounded-md text-surface-400 hover:text-red-600 hover:bg-red-50 dark:hover:text-red-400 dark:hover:bg-red-500/10 transition-colors shrink-0"
+              :title="`Desvincular ${member.user.name}`"
+              :aria-label="`Desvincular ${member.user.name}`"
+            >
+              <UserMinus class="w-4 h-4" />
+            </button>
+          </template>
+        </MemberGroupCard>
       </div>
+    </section>
 
-      <!-- Section: Activity -->
-      <AgencyActivityFeed v-if="currentSection === 'activity'" class="fade-in" />
-    </main>
+    <!-- Atividades -->
+    <AgencyActivityFeed v-if="currentSection === 'activity'" />
+  </DashboardShell>
 
-    <PublishDialog v-model:post="publishTarget" :initial-mode="publishMode" />
+  <PublishDialog v-model:post="publishTarget" :initial-mode="publishMode" />
 
-    <!-- Modals -->
-    <CreatePostModal />
-    <EditPostModal />
-    <PostDetailModal />
-    <MediaDetailModal />
-    <InstagramClientModal :client="instagramClient" @close="instagramClient = null" />
-  </div>
+  <!-- Modals -->
+  <CreatePostModal />
+  <EditPostModal />
+  <PostDetailModal />
+  <MediaDetailModal />
+  <InstagramClientModal :client="instagramClient" @close="instagramClient = null" />
 </template>
 
 <script setup lang="ts">
 import { useDialog } from '@/composables/useDialog'
 import { ref, computed, onMounted } from 'vue'
 import PostCard from '@/components/PostCard.vue'
-import SidebarUserFooter from '@/components/SidebarUserFooter.vue'
+import DashboardShell from '@/components/DashboardShell.vue'
+import PageHeader from '@/components/PageHeader.vue'
 import CreatePostModal from '@/components/CreatePostModal.vue'
 import EditPostModal from '@/components/EditPostModal.vue'
 import PostDetailModal from '@/components/PostDetailModal.vue'
@@ -296,7 +179,6 @@ import { useMedia } from '@/composables/useMedia'
 import { useAgencyMembers } from '@/composables/useAgencyMembers'
 import { useModals } from '@/composables/useModals'
 import { useToast } from '@/composables/useToast'
-import { useTheme } from '@/composables/useTheme'
 import AgencyActivityFeed from '@/components/AgencyActivityFeed.vue'
 import type { AgencyMember, PostItem, PostStatus, InviteTokenItem } from '@/types/api'
 import PostStatusSummary from '@/components/PostStatusSummary.vue'
@@ -305,22 +187,20 @@ import PublishDialog from '@/components/PublishDialog.vue'
 import { countByStatus } from '@/utils/postStatus'
 import { formatIssue } from '@/utils/postFormat'
 import {
-  LayoutDashboard, Image, Key, Users, Activity,
-  Plus, Edit, Trash2, Copy, HelpCircle, UserMinus, Sun, Moon
+  LayoutDashboard, Image, Users, Activity,
+  Plus, Edit, Trash2, Copy, UserMinus
 } from '@lucide/vue'
 
 const { confirmDialog } = useDialog()
-const currentSection = useDashboardSection(['overview', 'medias', 'tokens', 'members', 'activity'] as const, 'overview')
+const currentSection = useDashboardSection(['overview', 'medias', 'members', 'activity'] as const, 'overview')
 
-const filterOptions = [
-  { value: 'all', label: 'Todos' },
-  { value: 'draft', label: 'Rascunho' },
-  { value: 'review', label: 'Revisão' },
-  { value: 'approved', label: 'Aprovado' },
-  { value: 'denied', label: 'Reprovado' },
-  { value: 'scheduled', label: 'Agendado' },
-  { value: 'published', label: 'Publicado' }
+const navItems = [
+  { key: 'overview' as const, label: 'Posts', icon: LayoutDashboard },
+  { key: 'medias' as const, label: 'Biblioteca', icon: Image },
+  { key: 'members' as const, label: 'Equipe', icon: Users },
+  { key: 'activity' as const, label: 'Atividades', icon: Activity }
 ]
+
 
 const { fetchProfile } = useAuth()
 const { posts, filteredPosts, activeFilter, setFilter, fetchPosts, refreshPostsSilently, updateStatus, deletePost } = usePosts()
@@ -330,7 +210,6 @@ const { medias, fetchMedias } = useMedia()
 const { tokens, clients, writers, designers, fetchTokens, createTokens, deleteToken, fetchAllMembers, unlinkMember, setClientPremium } = useAgencyMembers()
 const { openPostDetailModal, openMediaDetailModal } = useModals()
 const { showToast } = useToast()
-const { isDark, toggleTheme } = useTheme()
 
 onMounted(async () => {
   await Promise.all([
@@ -344,10 +223,6 @@ onMounted(async () => {
 
 const statusCounts = computed(() => countByStatus(posts.value))
 
-// Clicar no card do status filtra a lista; clicar de novo volta para todos
-function selectStatus(status: PostStatus) {
-  setFilter(activeFilter.value === status ? 'all' : status)
-}
 
 async function sendToReview(post: PostItem) {
   if (post.medias.length === 0) {
