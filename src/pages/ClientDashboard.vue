@@ -47,8 +47,8 @@
       <div v-if="changesRequestedPosts.length > 0" class="mt-14 pt-10 border-t border-surface-200 dark:border-surface-800">
         <h2 class="font-display text-lg font-bold text-surface-900 dark:text-surface-50">Esperando a equipe ajustar</h2>
         <p class="mt-1 mb-6 text-sm text-surface-600 dark:text-surface-400">Você pediu alteração nestes posts. Quando a equipe reenviar, eles voltam para cima para você aprovar.</p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
-          <PostCard v-for="post in changesRequestedPosts" :key="post.id" :post="post" @open="openPostDetailModal" />
+        <div class="space-y-6 max-w-4xl">
+          <ApprovalPostCard v-for="post in changesRequestedPosts" :key="post.id" :post="post" @open="openPostDetailModal" />
         </div>
       </div>
     </section>
