@@ -3,8 +3,9 @@
     <!-- Biblioteca -->
     <section v-if="currentSection === 'gallery'">
       <PageHeader title="Biblioteca" description="Suba as artes e os vídeos. O redator escolhe as mídias daqui para montar os posts.">
-        <template v-if="linkedAgency" #actions>
-          <button @click="openUploadMediaModal" class="btn-primary px-5 py-2.5 rounded-lg text-sm font-semibold inline-flex items-center gap-2">
+        <template #actions>
+          <DesignerRulesHelp />
+          <button v-if="linkedAgency" @click="openUploadMediaModal" class="btn-primary px-5 py-2.5 rounded-lg text-sm font-semibold inline-flex items-center gap-2">
             <Upload class="w-4 h-4" />Enviar mídias
           </button>
         </template>
@@ -104,6 +105,7 @@
 </template>
 
 <script setup lang="ts">
+import DesignerRulesHelp from '@/components/DesignerRulesHelp.vue'
 import { useDialog } from '@/composables/useDialog'
 import { ref, computed, onMounted } from 'vue'
 import { useAuth } from '@/composables/useAuth'
