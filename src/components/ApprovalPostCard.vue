@@ -16,6 +16,8 @@
 
       <p class="mt-2 text-[15px] leading-relaxed text-surface-700 dark:text-surface-200 whitespace-pre-line">{{ post.content }}</p>
 
+      <PostLastComment class="mt-4" :post="post" size="md" />
+
       <button
         type="button"
         class="mt-4 self-start text-sm font-semibold text-brand-700 dark:text-brand-300 underline underline-offset-2 decoration-brand-300 dark:decoration-brand-500/60 hover:decoration-current"
@@ -42,6 +44,7 @@
 <script setup lang="ts">
 import PostMediaCarousel from './PostMediaCarousel.vue'
 import UserChip from './UserChip.vue'
+import PostLastComment from './PostLastComment.vue'
 import type { PostItem } from '@/types/api'
 
 defineProps<{ post: PostItem }>()

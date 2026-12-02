@@ -38,11 +38,7 @@
         <StatusBadge :status="post.status" class="shrink-0" />
       </div>
       <p class="text-xs text-surface-600 dark:text-surface-300 line-clamp-3 whitespace-pre-line">{{ post.content }}</p>
-      <!-- Pedido de alteração do cliente: o comentário mais recente dele no post -->
-      <div v-if="changeRequest" class="border-l-2 border-orange-500 pl-3 py-0.5">
-        <p class="text-[11px] font-semibold text-orange-700 dark:text-orange-300">Pedido do cliente</p>
-        <p class="text-xs text-surface-700 dark:text-surface-200 line-clamp-3 whitespace-pre-line">{{ changeRequest.content }}</p>
-      </div>
+      <PostLastComment :post="post" />
       <p
         v-if="post.comments.length > 0"
         class="inline-flex items-center gap-1 text-[11px] text-surface-500 dark:text-surface-400"
@@ -59,14 +55,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
 import StatusBadge from './StatusBadge.vue'
 import PostMediaCarousel from './PostMediaCarousel.vue'
+import PostLastComment from './PostLastComment.vue'
 import UserChip from './UserChip.vue'
 import type { PostItem } from '@/types/api'
 import { MessageCircle } from '@lucide/vue'
 
-const props = defineProps<{ post: PostItem }>()
+defineProps<{ post: PostItem }>()
 const emit = defineEmits<{ open: [post: PostItem] }>()
 
 // undefined = API ainda sem o campo (não afirmar "Sem cliente"); null = realmente sem pessoa.
@@ -75,11 +71,4 @@ function emptyText(recorded: string | null | undefined, fallback: string): strin
   return recorded ? `${recorded} (não vinculado)` : fallback
 }
 
-// Em "Alteração solicitada", o pedido é o comentário mais recente do cliente do post
-const changeRequest = computed(() => {
-  if (props.post.status !== 'changes_requested' || !props.post.client_id) return null
-  const fromClient = props.post.comments.filter(c => c.author_id === props.post.client_id)
-  if (fromClient.length === 0) return null
-  return fromClient.reduce((latest, c) => (c.created_at > latest.created_at ? c : latest))
-})
 </script>
