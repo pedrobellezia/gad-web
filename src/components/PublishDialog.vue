@@ -6,13 +6,13 @@
       class="fixed inset-0 bg-surface-950/60 backdrop-blur-xs flex items-center justify-center z-50 p-4"
       role="dialog"
       aria-modal="true"
-      aria-label="Publicar no Instagram"
+      :aria-label="title"
       @click.self="close"
     >
       <div class="w-full max-w-md bg-surface-50 dark:bg-surface-800 rounded-2xl border border-surface-200 dark:border-surface-700/80 shadow-2xl dark:shadow-card-dark p-5 fade-in">
         <div class="flex items-start justify-between gap-3 mb-4">
           <div class="min-w-0">
-            <h3 class="text-base font-semibold text-surface-900 dark:text-surface-50">Publicar no Instagram</h3>
+            <h3 class="text-base font-semibold text-surface-900 dark:text-surface-50">{{ title }}</h3>
             <p class="text-xs text-surface-500 dark:text-surface-400 mt-0.5 truncate">{{ post.title }}</p>
           </div>
           <button
@@ -100,6 +100,8 @@ import { SCHEDULE_MIN_MINUTES, toLocalInputValue } from '@/utils/publish'
 
 // Post aberto no diálogo; null fecha
 const post = defineModel<PostItem | null>('post', { required: true })
+// Modo em que o diálogo abre (botão "Publicar" ou "Agendar" do card)
+const props = withDefaults(defineProps<{ initialMode?: 'now' | 'schedule' }>(), { initialMode: 'now' })
 
 const { publishPost } = usePosts()
 
@@ -110,6 +112,8 @@ const imageFailed = ref(false)
 const mode = ref<'now' | 'schedule'>('now')
 const when = ref('')
 const busy = ref(false)
+
+const title = computed(() => (mode.value === 'schedule' ? 'Agendar no Instagram' : 'Publicar no Instagram'))
 
 const minValue = computed(() => toLocalInputValue(new Date(Date.now() + SCHEDULE_MIN_MINUTES * 60_000)))
 
@@ -133,7 +137,7 @@ watch(post, async (current) => {
   account.value = null
   loadError.value = ''
   imageFailed.value = false
-  mode.value = 'now'
+  mode.value = props.initialMode
   when.value = ''
   if (!current?.client_id) {
     if (current) loadError.value = 'O post não tem cliente.'

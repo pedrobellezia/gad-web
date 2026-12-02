@@ -105,7 +105,7 @@
                 Enviar p/ Revisão
               </button>
               <span v-else-if="post.status === 'review'" class="flex-1 text-xs text-surface-500 dark:text-surface-400">Aguardando o cliente</span>
-              <PostPublishActions v-else :post="post" @publish="publishTarget = $event" />
+              <PostPublishActions v-else :post="post" @publish="openPublish" />
               <button
                 v-if="canDelete(post)"
                 @click="handleDeletePost(post.id)"
@@ -264,7 +264,7 @@
       <AgencyActivityFeed v-if="currentSection === 'activity'" class="fade-in" />
     </main>
 
-    <PublishDialog v-model:post="publishTarget" />
+    <PublishDialog v-model:post="publishTarget" :initial-mode="publishMode" />
 
     <!-- Modals -->
     <CreatePostModal />
@@ -362,8 +362,13 @@ async function sendToReview(post: PostItem) {
   await updateStatus(post.id, 'review', post.version)
 }
 
-// Post aberto no diálogo de publicar
+// Post aberto no diálogo de publicar e o modo escolhido no card
 const publishTarget = ref<PostItem | null>(null)
+const publishMode = ref<'now' | 'schedule'>('now')
+function openPublish(post: PostItem, mode: 'now' | 'schedule') {
+  publishMode.value = mode
+  publishTarget.value = post
+}
 
 // Publicado é registro; Agendado e Publicando estão travados
 function canDelete(post: PostItem): boolean {

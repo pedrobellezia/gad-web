@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory, RouteRecordRaw } from 'vue-router'
 import Home from '@/pages/Home.vue'
+import HomeTeste from '@/pages/HomeTeste.vue'
 import Login from '@/pages/Login.vue'
 import Register from '@/pages/Register.vue'
 import Recovery from '@/pages/Recovery.vue'
@@ -15,6 +16,7 @@ import DesignerDashboard from '@/pages/DesignerDashboard.vue'
 
 const routes: Array<RouteRecordRaw> = [
   { path: '/', name: 'Home', component: Home },
+  { path: '/teste', name: 'HomeTeste', component: HomeTeste },
   { path: '/login', name: 'Login', component: Login },
   { path: '/register', name: 'Register', component: Register },
   { path: '/recovery', name: 'Recovery', component: Recovery },

@@ -138,7 +138,7 @@
                 Enviar p/ Revisão
               </button>
               <span v-else-if="post.status === 'review'" class="flex-1 text-xs text-surface-500 dark:text-surface-400">Aguardando o cliente</span>
-              <PostPublishActions v-else :post="post" @publish="publishTarget = $event" />
+              <PostPublishActions v-else :post="post" @publish="openPublish" />
               <button
                 v-if="isMyPost(post) && !isFinal(post) && !isLocked(post)"
                 @click="handleDelete(post.id)"
@@ -236,7 +236,7 @@
       </div>
     </main>
 
-    <PublishDialog v-model:post="publishTarget" />
+    <PublishDialog v-model:post="publishTarget" :initial-mode="publishMode" />
 
     <!-- Modals -->
     <CreatePostModal />
@@ -334,8 +334,13 @@ async function sendToReview(post: PostItem) {
   await updateStatus(post.id, 'review', post.version)
 }
 
-// Post aberto no diálogo de publicar
+// Post aberto no diálogo de publicar e o modo escolhido no card
 const publishTarget = ref<PostItem | null>(null)
+const publishMode = ref<'now' | 'schedule'>('now')
+function openPublish(post: PostItem, mode: 'now' | 'schedule') {
+  publishMode.value = mode
+  publishTarget.value = post
+}
 
 async function handleDelete(postId: string) {
   if (!(await confirmDialog({ title: 'Excluir post', message: 'Deseja realmente excluir este post?', confirmLabel: 'Excluir', danger: true }))) return
