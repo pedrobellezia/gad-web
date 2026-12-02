@@ -13,6 +13,25 @@
         </button>
       </div>
 
+      <!-- Publicação no Instagram: agendamento, link, ressalva ou última falha -->
+      <div
+        v-if="publishNote || selectedPostForDetail.instagram_permalink"
+        class="px-6 py-2.5 border-b border-surface-200 dark:border-surface-700/80 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs shrink-0"
+      >
+        <span v-if="publishNote" :class="selectedPostForDetail.publish_error ? 'text-danger dark:text-red-400' : 'text-surface-600 dark:text-surface-300'">
+          {{ publishNote }}
+        </span>
+        <a
+          v-if="selectedPostForDetail.instagram_permalink"
+          :href="selectedPostForDetail.instagram_permalink"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1 font-medium text-brand-600 dark:text-brand-300 hover:underline"
+        >
+          Ver no Instagram<ExternalLink class="w-3.5 h-3.5" />
+        </a>
+      </div>
+
       <!-- Navigation Tabs -->
       <div class="flex border-b border-surface-200 dark:border-surface-700/80 px-6 bg-surface-100/70 dark:bg-surface-900/70 shrink-0 overflow-x-auto">
         <button
@@ -197,7 +216,7 @@
             <Copy class="w-4 h-4" />Duplicar como rascunho
           </button>
           <button
-            v-if="canManagePost && !isFinalStatus"
+            v-if="canManagePost && !isFinalStatus && !isLocked"
             @click="handleEdit"
             class="btn-secondary px-4 py-2 rounded-lg text-sm font-medium inline-flex items-center gap-1.5"
           >
@@ -222,12 +241,13 @@ import { useMediaCache } from '@/composables/useMediaCache'
 import { usePostDuplication } from '@/composables/usePostDuplication'
 import { useMediaViewer } from '@/composables/useMediaViewer'
 import StatusBadge from './StatusBadge.vue'
+import { PUBLISH_ERROR_MESSAGES, formatScheduled } from '@/utils/publish'
 import PostPeopleTab from './PostPeopleTab.vue'
 import AuditTimeline from './AuditTimeline.vue'
 import MediaImage from './MediaImage.vue'
 import { formatBytes } from '@/utils/format'
 import type { CommentItem, PostItem } from '@/types/api'
-import { X, FileText, MessageCircle, History, Send, Trash2, Undo2, Edit, Copy, Users } from '@lucide/vue'
+import { X, FileText, MessageCircle, History, Send, Trash2, Undo2, Edit, Copy, Users, ExternalLink } from '@lucide/vue'
 import { POST_FORMAT_LABELS } from '@/utils/postFormat'
 
 const { confirmDialog } = useDialog()
@@ -255,6 +275,23 @@ const isWriter = computed(() => currentUser.value?.type === 'writer')
 const isFinalStatus = computed(() =>
   selectedPostForDetail.value?.status === 'denied' || selectedPostForDetail.value?.status === 'published'
 )
+// Agendado e Publicando estão travados (o que vai ao ar é o que foi aprovado)
+const isLocked = computed(() =>
+  selectedPostForDetail.value?.status === 'scheduled' || selectedPostForDetail.value?.status === 'publishing'
+)
+const publishNote = computed(() => {
+  const post = selectedPostForDetail.value
+  if (!post) return ''
+  if (post.status === 'scheduled' && post.scheduled_for) {
+    return `Agendado para ${formatScheduled(post.scheduled_for)} no Instagram.`
+  }
+  if (post.status === 'publishing') return 'Publicando no Instagram...'
+  if (post.status === 'approved' && post.publish_error) return PUBLISH_ERROR_MESSAGES[post.publish_error]
+  if (post.publish_warning === 'caption_not_attached') {
+    return 'Publicado, mas o Instagram não anexou a legenda. Edite a legenda direto no Instagram.'
+  }
+  return ''
+})
 const canReturnToDraft = computed(() =>
   selectedPostForDetail.value?.status === 'review' || selectedPostForDetail.value?.status === 'approved'
 )

@@ -16,6 +16,9 @@ const badgeClasses = computed(() => {
     case 'published':
     case 'publicado':
       return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
+    case 'scheduled':
+    case 'publishing':
+      return 'bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300'
     case 'approved':
     case 'aprovado':
       return 'bg-green-100 text-green-700 dark:bg-mint-500/15 dark:text-mint-300'
@@ -40,6 +43,10 @@ const badgeText = computed(() => {
     case 'published':
     case 'publicado':
       return 'Publicado'
+    case 'scheduled':
+      return 'Agendado'
+    case 'publishing':
+      return 'Publicando'
     case 'approved':
     case 'aprovado':
       return 'Aprovado'

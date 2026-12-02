@@ -20,6 +20,8 @@ const statusLabels: Record<PostStatus, string> = {
   review: 'revisão',
   approved: 'aprovado',
   denied: 'reprovado',
+  scheduled: 'agendado',
+  publishing: 'publicando',
   published: 'publicado'
 }
 
@@ -111,6 +113,37 @@ export function usePosts() {
       throw err
     } finally {
       isLoading.value = false
+    }
+  }
+
+  function replacePost(updated: PostItem) {
+    const index = posts.value.findIndex(p => p.id === updated.id)
+    if (index !== -1) posts.value[index] = updated
+    if (currentPost.value?.id === updated.id) currentPost.value = updated
+    if (selectedPostForDetail.value?.id === updated.id) selectedPostForDetail.value = updated
+  }
+
+  async function publishPost(post: PostItem, scheduledFor: string | null = null) {
+    try {
+      const updated = await postsApi.publish(post.id, post.version, scheduledFor)
+      replacePost(updated)
+      showToast(scheduledFor ? 'Post agendado.' : 'Publicando no Instagram...', 'success')
+      return updated
+    } catch (err: any) {
+      showToast(err.message || 'Erro ao publicar', 'error')
+      throw err
+    }
+  }
+
+  async function cancelSchedule(post: PostItem) {
+    try {
+      const updated = await postsApi.cancelSchedule(post.id, post.version)
+      replacePost(updated)
+      showToast('Agendamento cancelado. O post voltou para Aprovado.', 'info')
+      return updated
+    } catch (err: any) {
+      showToast(err.message || 'Erro ao cancelar o agendamento', 'error')
+      throw err
     }
   }
 
@@ -215,6 +248,8 @@ export function usePosts() {
     createPost,
     updatePost,
     updateStatus,
+    publishPost,
+    cancelSchedule,
     updateWriter,
     deletePost,
     fetchComments,

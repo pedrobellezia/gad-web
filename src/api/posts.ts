@@ -68,6 +68,21 @@ export const postsApi = {
     })
   },
 
+  // Sem data publica agora; com data (ISO), agenda. Também é o "Tentar de novo".
+  publish(postId: string, version: number, scheduledFor: string | null = null) {
+    return apiFetch<PostItem>(`/posts/${postId}/publish`, {
+      method: 'POST',
+      bodyData: { version, scheduled_for: scheduledFor }
+    })
+  },
+
+  cancelSchedule(postId: string, version: number) {
+    return apiFetch<PostItem>(`/posts/${postId}/schedule/cancel`, {
+      method: 'POST',
+      bodyData: { version }
+    })
+  },
+
   updateWriter(postId: string, writerId: string | null, version: number) {
     return apiFetch<PostItem>(`/posts/${postId}/writer`, {
       method: 'PATCH',

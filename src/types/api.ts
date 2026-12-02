@@ -112,7 +112,10 @@ export interface CommentItem {
   author?: UserSummary | null
 }
 
-export type PostStatus = 'draft' | 'review' | 'approved' | 'denied' | 'published'
+export type PostStatus = 'draft' | 'review' | 'approved' | 'denied' | 'scheduled' | 'publishing' | 'published'
+
+// Por que a última publicação no Instagram falhou (API v1.6.0+). O post segue Aprovado.
+export type PublishError = 'token' | 'not_connected' | 'media' | 'rate_limit' | 'uncertain' | 'unknown'
 
 // Formato de publicação no Instagram (API v1.2.0+): define quais mídias o post aceita
 export type PostFormat = 'feed' | 'reels'
@@ -136,6 +139,12 @@ export interface PostItem {
   published_at?: string | null
   published_client_name?: string | null
   published_writer_name?: string | null
+  // Publicação no Instagram (API v1.6.0+). publish_error não vem para o cliente.
+  scheduled_for?: string | null
+  publish_error?: PublishError | null
+  publish_failed_at?: string | null
+  publish_warning?: string | null
+  instagram_permalink?: string | null
   medias: PostMediaItem[]
   comments: CommentItem[]
   created_at: string

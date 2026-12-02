@@ -121,7 +121,7 @@
 
         <div v-else class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
           <PostCard v-for="post in visiblePosts" :key="post.id" :post="post" @open="openPostDetailModal">
-            <template v-if="(isMyPost(post) && !isFinal(post)) || post.status === 'denied'" #actions>
+            <template v-if="isMyPost(post) || post.status === 'denied' || post.status === 'published'" #actions>
               <button
                 v-if="post.status === 'denied'"
                 @click="duplicateAsDraft(post)"
@@ -137,16 +137,10 @@
               >
                 Enviar p/ Revisão
               </button>
+              <span v-else-if="post.status === 'review'" class="flex-1 text-xs text-surface-500 dark:text-surface-400">Aguardando o cliente</span>
+              <PostPublishActions v-else :post="post" @publish="publishTarget = $event" />
               <button
-                v-else-if="post.status === 'approved'"
-                @click="publishPost(post)"
-                class="flex-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-700 dark:bg-mint-600 dark:hover:bg-mint-700 text-white inline-flex items-center justify-center gap-1.5 shadow-xs transition"
-              >
-                <CheckCircle2 class="w-3.5 h-3.5" />Publicar
-              </button>
-              <span v-else class="flex-1 text-xs text-surface-500 dark:text-surface-400">Aguardando o cliente</span>
-              <button
-                v-if="isMyPost(post)"
+                v-if="isMyPost(post) && !isFinal(post) && !isLocked(post)"
                 @click="handleDelete(post.id)"
                 class="p-2 text-surface-500 dark:text-surface-400 hover:text-danger dark:hover:text-red-400 rounded-lg hover:bg-red-50 dark:hover:bg-red-500/15 transition"
                 title="Excluir post"
@@ -242,6 +236,8 @@
       </div>
     </main>
 
+    <PublishDialog v-model:post="publishTarget" />
+
     <!-- Modals -->
     <CreatePostModal />
     <EditPostModal />
@@ -264,6 +260,7 @@ import { useAuth } from '@/composables/useAuth'
 import { useDashboardSection } from '@/composables/useDashboardSection'
 import { usePosts } from '@/composables/usePosts'
 import { useAutoRefresh } from '@/composables/useAutoRefresh'
+import { usePublishingRefresh } from '@/composables/usePublishingRefresh'
 import { usePostDuplication } from '@/composables/usePostDuplication'
 import { useAgencyMembers } from '@/composables/useAgencyMembers'
 import { useModals } from '@/composables/useModals'
@@ -276,6 +273,8 @@ import MediaLibraryGrid from '@/components/MediaLibraryGrid.vue'
 import MediaDetailModal from '@/components/MediaDetailModal.vue'
 import { useMedia } from '@/composables/useMedia'
 import PostStatusSummary from '@/components/PostStatusSummary.vue'
+import PostPublishActions from '@/components/PostPublishActions.vue'
+import PublishDialog from '@/components/PublishDialog.vue'
 import { countByStatus } from '@/utils/postStatus'
 import { formatIssue } from '@/utils/postFormat'
 
@@ -292,6 +291,7 @@ function openLibrary() {
   currentSection.value = 'medias'
 }
 useAutoRefresh(() => refreshPostsSilently())
+usePublishingRefresh(posts, () => refreshPostsSilently())
 const { duplicateAsDraft } = usePostDuplication()
 const { linkedAgency, fetchMyAgency, linkWithToken, selfUnlink } = useAgencyMembers()
 watch(
@@ -334,12 +334,8 @@ async function sendToReview(post: PostItem) {
   await updateStatus(post.id, 'review', post.version)
 }
 
-async function publishPost(post: PostItem) {
-  if (!(await confirmDialog({ title: 'Publicar post', message: `Deseja realmente marcar o post "${post.title}" como publicado?`, confirmLabel: 'Publicar' }))) return
-  try {
-    await updateStatus(post.id, 'published', post.version)
-  } catch {}
-}
+// Post aberto no diálogo de publicar
+const publishTarget = ref<PostItem | null>(null)
 
 async function handleDelete(postId: string) {
   if (!(await confirmDialog({ title: 'Excluir post', message: 'Deseja realmente excluir este post?', confirmLabel: 'Excluir', danger: true }))) return
@@ -393,6 +389,11 @@ function isFinal(post: PostItem): boolean {
   return post.status === 'denied' || post.status === 'published'
 }
 
+// Agendado e Publicando estão travados
+function isLocked(post: PostItem): boolean {
+  return post.status === 'scheduled' || post.status === 'publishing'
+}
+
 // Mini dashboard: contagem dos posts de autoria do redator e filtros da lista
 type StatusFilter = 'all' | PostStatus
 type OwnerFilter = 'mine' | 'all'
@@ -411,6 +412,7 @@ const statusOptions: { value: StatusFilter; label: string }[] = [
   { value: 'review', label: 'Revisão' },
   { value: 'approved', label: 'Aprovado' },
   { value: 'denied', label: 'Reprovado' },
+  { value: 'scheduled', label: 'Agendado' },
   { value: 'published', label: 'Publicado' }
 ]
 

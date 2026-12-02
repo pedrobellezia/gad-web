@@ -95,7 +95,7 @@
 
         <div v-else class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
           <PostCard v-for="post in filteredPosts" :key="post.id" :post="post" @open="openPostDetailModal">
-            <template v-if="post.status !== 'published'" #actions>
+            <template #actions>
               <span v-if="post.status === 'denied'" class="flex-1 text-xs text-surface-500 dark:text-surface-400">Reprovado pelo cliente</span>
               <button
                 v-else-if="post.status === 'draft'"
@@ -104,15 +104,10 @@
               >
                 Enviar p/ Revisão
               </button>
+              <span v-else-if="post.status === 'review'" class="flex-1 text-xs text-surface-500 dark:text-surface-400">Aguardando o cliente</span>
+              <PostPublishActions v-else :post="post" @publish="publishTarget = $event" />
               <button
-                v-else-if="post.status === 'approved'"
-                @click="publishPost(post)"
-                class="flex-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-700 dark:bg-mint-600 dark:hover:bg-mint-700 text-white transition shadow-xs"
-              >
-                Publicar
-              </button>
-              <span v-else class="flex-1 text-xs text-surface-500 dark:text-surface-400">Aguardando o cliente</span>
-              <button
+                v-if="canDelete(post)"
                 @click="handleDeletePost(post.id)"
                 class="p-2 text-surface-500 dark:text-surface-400 hover:text-danger dark:hover:text-red-400 rounded-lg hover:bg-red-50 dark:hover:bg-red-500/15 transition"
                 title="Excluir post"
@@ -269,6 +264,8 @@
       <AgencyActivityFeed v-if="currentSection === 'activity'" class="fade-in" />
     </main>
 
+    <PublishDialog v-model:post="publishTarget" />
+
     <!-- Modals -->
     <CreatePostModal />
     <EditPostModal />
@@ -294,6 +291,7 @@ import { useAuth } from '@/composables/useAuth'
 import { useDashboardSection } from '@/composables/useDashboardSection'
 import { usePosts } from '@/composables/usePosts'
 import { useAutoRefresh } from '@/composables/useAutoRefresh'
+import { usePublishingRefresh } from '@/composables/usePublishingRefresh'
 import { useMedia } from '@/composables/useMedia'
 import { useAgencyMembers } from '@/composables/useAgencyMembers'
 import { useModals } from '@/composables/useModals'
@@ -302,6 +300,8 @@ import { useTheme } from '@/composables/useTheme'
 import AgencyActivityFeed from '@/components/AgencyActivityFeed.vue'
 import type { AgencyMember, PostItem, PostStatus, InviteTokenItem } from '@/types/api'
 import PostStatusSummary from '@/components/PostStatusSummary.vue'
+import PostPublishActions from '@/components/PostPublishActions.vue'
+import PublishDialog from '@/components/PublishDialog.vue'
 import { countByStatus } from '@/utils/postStatus'
 import { formatIssue } from '@/utils/postFormat'
 import {
@@ -318,12 +318,14 @@ const filterOptions = [
   { value: 'review', label: 'Revisão' },
   { value: 'approved', label: 'Aprovado' },
   { value: 'denied', label: 'Reprovado' },
+  { value: 'scheduled', label: 'Agendado' },
   { value: 'published', label: 'Publicado' }
 ]
 
 const { fetchProfile } = useAuth()
 const { posts, filteredPosts, activeFilter, setFilter, fetchPosts, refreshPostsSilently, updateStatus, deletePost } = usePosts()
 useAutoRefresh(() => refreshPostsSilently())
+usePublishingRefresh(posts, () => refreshPostsSilently())
 const { medias, fetchMedias } = useMedia()
 const { tokens, clients, writers, designers, fetchTokens, createTokens, deleteToken, fetchAllMembers, unlinkMember, setClientPremium } = useAgencyMembers()
 const { openPostDetailModal, openMediaDetailModal } = useModals()
@@ -360,9 +362,12 @@ async function sendToReview(post: PostItem) {
   await updateStatus(post.id, 'review', post.version)
 }
 
-async function publishPost(post: PostItem) {
-  if (!(await confirmDialog({ title: 'Publicar post', message: `Confirmar publicação do post "${post.title}"? Esta ação é definitiva.`, confirmLabel: 'Publicar' }))) return
-  await updateStatus(post.id, 'published', post.version)
+// Post aberto no diálogo de publicar
+const publishTarget = ref<PostItem | null>(null)
+
+// Publicado é registro; Agendado e Publicando estão travados
+function canDelete(post: PostItem): boolean {
+  return !['published', 'scheduled', 'publishing'].includes(post.status)
 }
 
 async function handleDeletePost(postId: string) {

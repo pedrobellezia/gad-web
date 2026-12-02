@@ -4,7 +4,7 @@
       v-if="isAgencyOwner && isFinalStatus"
       class="text-xs text-surface-500 dark:text-surface-400 bg-surface-100/70 dark:bg-surface-900/70 border border-surface-200 dark:border-surface-700/80 rounded-lg px-3 py-2"
     >
-      Posts {{ post.status === 'published' ? 'publicados' : 'reprovados' }} não podem ter o redator ou o cliente alterados.
+      {{ lockedText }}
     </p>
 
     <section
@@ -112,7 +112,13 @@ const isSaving = ref(false)
 const isAgencyOwner = computed(() =>
   currentUser.value?.type === 'agency' && props.post.agency_id === currentUser.value.id
 )
-const isFinalStatus = computed(() => props.post.status === 'denied' || props.post.status === 'published')
+const isFinalStatus = computed(() => ['denied', 'published', 'scheduled', 'publishing'].includes(props.post.status))
+const lockedText = computed(() => {
+  if (props.post.status === 'published') return 'Posts publicados não podem ter o redator ou o cliente alterados.'
+  if (props.post.status === 'denied') return 'Posts reprovados não podem ter o redator ou o cliente alterados.'
+  if (props.post.status === 'scheduled') return 'Cancele o agendamento para alterar o redator ou o cliente.'
+  return 'O post está sendo publicado no Instagram.'
+})
 const canEdit = computed(() => isAgencyOwner.value && !isFinalStatus.value)
 
 watch(canEdit, (can) => { if (can) fetchAllMembers().catch(() => {}) }, { immediate: true })
