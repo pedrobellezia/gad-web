@@ -272,14 +272,6 @@ const plans = [
   border-color: #94a3b8;
   background: #eaeef4;
 }
-:global(.dark) .cta-ghost {
-  border-color: #334155;
-  color: #eaeef4;
-}
-:global(.dark) .cta-ghost:hover {
-  border-color: #475569;
-  background: #1e2433;
-}
 
 .cta-light {
   background: #fff;
@@ -295,5 +287,17 @@ const plans = [
 .cta-light:focus-visible {
   outline: 2px solid #00c896;
   outline-offset: 3px;
+}
+</style>
+
+<!-- Modo escuro dos botões fora do scoped: no scoped, ":global(.dark) .cta-ghost" vira só ".dark" -->
+<style>
+.dark .cta-ghost {
+  border-color: #334155;
+  color: #eaeef4;
+}
+.dark .cta-ghost:hover {
+  border-color: #475569;
+  background: #1e2433;
 }
 </style>
