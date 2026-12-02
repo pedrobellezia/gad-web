@@ -6,6 +6,7 @@
       ref="trackRef"
       class="flex h-full overflow-x-auto snap-x snap-mandatory scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       @scroll.passive="onScroll"
+      @scrollend="onScrollEnd"
     >
       <button
         v-for="(media, i) in slides"
@@ -69,7 +70,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import MediaImage from './MediaImage.vue'
 import { useMediaViewer } from '@/composables/useMediaViewer'
 import type { MediaItem, PostFormat, PostMediaItem } from '@/types/api'
@@ -96,17 +97,49 @@ const slides = computed<MediaItem[]>(() => {
 const trackRef = ref<HTMLElement | null>(null)
 const current = ref(0)
 
-function onScroll() {
+// Durante a rolagem suave o scrollLeft passa pela metade do caminho e o índice
+// arredondado oscila. Por isso o índice só é recalculado quando a rolagem para.
+// Navegando pelas setas, o índice alvo é fixado na hora e a rolagem é ignorada até terminar.
+let navigating = false
+let settleTimer: ReturnType<typeof setTimeout> | undefined
+
+function indexFromScroll(): number | null {
   const el = trackRef.value
-  if (!el || el.clientWidth === 0) return
-  current.value = Math.round(el.scrollLeft / el.clientWidth)
+  if (!el || el.clientWidth === 0) return null
+  return Math.round(el.scrollLeft / el.clientWidth)
+}
+
+function settle() {
+  clearTimeout(settleTimer)
+  if (navigating) {
+    navigating = false
+    return
+  }
+  const i = indexFromScroll()
+  if (i !== null) current.value = i
+}
+
+// Fallback para navegadores sem o evento scrollend (Safari): considera parado após 120 ms sem rolar
+function onScroll() {
+  clearTimeout(settleTimer)
+  settleTimer = setTimeout(settle, navigating ? 700 : 120)
+}
+
+function onScrollEnd() {
+  settle()
 }
 
 function go(index: number) {
   const el = trackRef.value
   if (!el) return
   const i = Math.max(0, Math.min(slides.value.length - 1, index))
-  el.scrollTo({ left: i * el.clientWidth })
+  if (i === current.value) return
+  navigating = true
   current.value = i
+  el.scrollTo({ left: i * el.clientWidth })
+  clearTimeout(settleTimer)
+  settleTimer = setTimeout(settle, 700)
 }
+
+onBeforeUnmount(() => clearTimeout(settleTimer))
 </script>
