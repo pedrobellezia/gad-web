@@ -23,7 +23,9 @@
       <h3 class="text-[15px] font-semibold leading-snug text-surface-900 dark:text-surface-50 line-clamp-2 group-hover:underline underline-offset-2">{{ post.title }}</h3>
       <p v-if="personLine" class="text-sm text-surface-600 dark:text-surface-400 truncate">{{ personLine }}</p>
       <p :class="['text-sm font-semibold', status.colorClass]">{{ status.text }}</p>
-      <PostLastComment class="pt-1" :post="post" :lines="1" />
+      <p v-if="post.comments.length > 0" class="pt-1 inline-flex items-center gap-1 text-xs text-surface-500 dark:text-surface-400">
+        <MessageCircle class="w-3.5 h-3.5" aria-hidden="true" />{{ post.comments.length }} {{ post.comments.length === 1 ? 'comentário' : 'comentários' }}
+      </p>
     </div>
   </a>
 </template>
@@ -31,11 +33,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import MediaImage from '../MediaImage.vue'
-import PostLastComment from '../PostLastComment.vue'
 import { useAuth } from '@/composables/useAuth'
 import { postStatusLine } from '@/utils/postStatusLine'
 import type { MediaItem, PostItem } from '@/types/api'
-import { Clapperboard, ImageOff, Images } from '@lucide/vue'
+import { Clapperboard, ImageOff, Images, MessageCircle } from '@lucide/vue'
 
 const props = defineProps<{ post: PostItem; href: string }>()
 const emit = defineEmits<{ open: [post: PostItem] }>()
