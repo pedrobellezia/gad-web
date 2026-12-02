@@ -48,7 +48,7 @@
     </aside>
 
     <!-- Conteúdo -->
-    <main class="flex-1 min-h-0 overflow-y-auto">
+    <main class="relative flex-1 min-h-0 overflow-y-auto">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-6 lg:py-10 pb-24 lg:pb-10">
         <slot />
       </div>
