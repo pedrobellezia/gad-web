@@ -1,28 +1,27 @@
 <template>
-  <div class="space-y-6">
+  <div class="space-y-8">
     <!-- Agência vinculada -->
-    <div class="bg-surface-50 dark:bg-surface-800/85 rounded-2xl border border-surface-200 dark:border-surface-700/80 p-6 shadow-xs dark:shadow-card-dark flex items-center gap-5 flex-wrap">
-      <div class="w-16 h-16 rounded-2xl bg-brand-100 dark:bg-brand-500/20 text-brand-700 dark:text-brand-300 flex items-center justify-center font-bold text-lg overflow-hidden border border-surface-200 dark:border-brand-500/30 shrink-0">
+    <div class="flex items-center gap-4 flex-wrap">
+      <div class="w-14 h-14 rounded-full bg-surface-200 dark:bg-surface-800 text-surface-700 dark:text-surface-200 flex items-center justify-center font-semibold text-base overflow-hidden shrink-0">
         <img v-if="agencyAvatar" :src="agencyAvatar" :alt="agency.user.name" class="w-full h-full object-cover" />
         <span v-else>{{ initials(agency.user.name) }}</span>
       </div>
       <div class="flex-1 min-w-0">
-        <span class="text-xs font-semibold text-emerald-600 dark:text-mint-400 uppercase tracking-wider">Agência vinculada</span>
-        <h3 class="text-xl font-bold text-surface-900 dark:text-surface-50 truncate" :title="agency.user.name">{{ agency.user.name }}</h3>
-        <p class="text-sm text-surface-500 dark:text-surface-400 font-mono">CNPJ {{ formatCnpj(agency.cnpj) }}</p>
+        <p class="text-lg font-semibold text-surface-900 dark:text-surface-50 truncate" :title="agency.user.name">{{ agency.user.name }}</p>
+        <p class="text-sm text-surface-500 dark:text-surface-400 tabular-nums">CNPJ {{ formatCnpj(agency.cnpj) }}</p>
       </div>
       <button
         type="button"
         @click="emit('unlink')"
         :disabled="unlinking"
-        class="btn-danger px-4 py-2 rounded-lg text-sm font-medium inline-flex items-center gap-2 disabled:opacity-50 shrink-0"
+        class="btn-danger px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-50 shrink-0"
       >
-        <Unlink class="w-4 h-4" />{{ unlinking ? 'Desvinculando...' : 'Desvincular-me' }}
+        {{ unlinking ? 'Saindo...' : 'Sair da agência' }}
       </button>
     </div>
 
     <!-- Membros da agência: só foto e nome -->
-    <div :class="['grid grid-cols-1 gap-4', groups.length === 3 ? 'lg:grid-cols-3' : 'md:grid-cols-2']">
+    <div :class="['grid grid-cols-1 gap-x-10 gap-y-8 pt-2', groups.length === 3 ? 'lg:grid-cols-3' : 'md:grid-cols-2']">
       <MemberGroupCard
         v-for="group in groups"
         :key="group.key"

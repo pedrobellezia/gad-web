@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-surface-50 dark:bg-surface-800/85 rounded-2xl border border-surface-200 dark:border-surface-700/80 p-6 sm:p-8 shadow-xs dark:shadow-card-dark">
+  <div class="bg-surface-50 dark:bg-surface-800/85 rounded-xl border border-surface-200 dark:border-surface-700/80 p-6 sm:p-8">
     <h3 class="font-display text-lg font-semibold text-surface-900 dark:text-surface-50">Conecte o seu Instagram</h3>
     <p class="text-sm text-surface-600 dark:text-surface-300 mt-2 leading-relaxed max-w-xl">
       Com a conta conectada, a agência pode publicar no seu perfil os posts que você aprovar e acompanhar como eles estão indo. Nada é publicado sem a sua aprovação.

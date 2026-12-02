@@ -1,8 +1,8 @@
 <template>
-  <div v-if="createPostModalOpen" class="fixed inset-0 bg-surface-950/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 overflow-auto">
-    <div class="bg-surface-50 dark:bg-surface-800 rounded-2xl p-6 w-full max-w-2xl fade-in shadow-2xl dark:shadow-card-dark my-8 border border-surface-200 dark:border-surface-700/80 transition-colors">
+  <div v-if="createPostModalOpen" class="fixed inset-0 bg-navy-950/60 flex items-center justify-center z-50 p-4 overflow-auto">
+    <div class="bg-surface-50 dark:bg-surface-800 rounded-xl p-6 w-full max-w-2xl fade-in shadow-[0_24px_60px_-20px_rgba(10,13,20,0.45)] my-8 border border-surface-200 dark:border-surface-700/80 transition-colors">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-semibold text-surface-900 dark:text-surface-50">{{ filledFromPrefill ? 'Duplicar como rascunho' : 'Criar Novo Post' }}</h3>
+        <h3 class="text-lg font-semibold text-surface-900 dark:text-surface-50">{{ filledFromPrefill ? 'Duplicar como rascunho' : 'Novo post' }}</h3>
         <button @click="closeCreatePostModal" class="p-1.5 hover:bg-surface-200/60 dark:hover:bg-surface-700/70 rounded-lg transition">
           <X class="w-5 h-5 text-surface-400" />
         </button>
@@ -12,7 +12,7 @@
         <PostFormatPicker v-model="formatModel" />
 
         <div>
-          <label class="block text-sm font-medium text-surface-700 dark:text-surface-200 mb-1">Título do Post <span class="text-danger dark:text-red-400" aria-hidden="true">*</span></label>
+          <label class="block text-sm font-medium text-surface-700 dark:text-surface-200 mb-1">Título do post <span class="text-danger dark:text-red-400" aria-hidden="true">*</span></label>
           <input
             v-model="form.title"
             type="text"
@@ -24,14 +24,14 @@
 
         <MemberPicker
           v-model="form.client_id"
-          label="Cliente Destinatário"
+          label="Cliente"
           required
           :members="clients"
           :invalid="clientInvalid"
         />
 
         <div>
-          <label class="block text-sm font-medium text-surface-700 dark:text-surface-200 mb-1">Conteúdo do Post (Texto/Legenda) <span class="text-danger dark:text-red-400" aria-hidden="true">*</span></label>
+          <label class="block text-sm font-medium text-surface-700 dark:text-surface-200 mb-1">Legenda <span class="text-danger dark:text-red-400" aria-hidden="true">*</span></label>
           <textarea
             v-model="form.content"
             required
@@ -43,7 +43,7 @@
 
         <PostMediaPicker
           v-model="selectedMedias"
-          label="Mídias Anexadas (opcional no rascunho, obrigatório para revisão)"
+          label="Mídias (opcional no rascunho, obrigatório para revisão)"
           :library="medias"
           :format="format"
         />
@@ -57,7 +57,7 @@
             Cancelar
           </button>
           <button type="submit" :disabled="isLoading" class="btn-primary px-4 py-2 rounded-lg text-sm font-medium disabled:opacity-50">
-            {{ isLoading ? 'Criando...' : 'Criar Post (Rascunho)' }}
+            {{ isLoading ? 'Criando...' : 'Salvar rascunho' }}
           </button>
         </div>
       </form>

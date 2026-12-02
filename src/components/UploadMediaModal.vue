@@ -1,8 +1,8 @@
 <template>
-  <div v-if="uploadMediaModalOpen" class="fixed inset-0 bg-surface-950/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 overflow-auto">
-    <div class="bg-surface-50 dark:bg-surface-800 rounded-2xl p-6 w-full max-w-xl fade-in shadow-2xl dark:shadow-card-dark my-8 border border-surface-200 dark:border-surface-700/80 transition-colors">
+  <div v-if="uploadMediaModalOpen" class="fixed inset-0 bg-navy-950/60 flex items-center justify-center z-50 p-4 overflow-auto">
+    <div class="bg-surface-50 dark:bg-surface-800 rounded-xl p-6 w-full max-w-xl fade-in shadow-[0_24px_60px_-20px_rgba(10,13,20,0.45)] my-8 border border-surface-200 dark:border-surface-700/80 transition-colors">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-semibold text-surface-900 dark:text-surface-50">Enviar Mídias</h3>
+        <h3 class="text-lg font-semibold text-surface-900 dark:text-surface-50">Enviar mídias</h3>
         <button @click="closeUploadMediaModal" class="p-1.5 hover:bg-surface-200/60 dark:hover:bg-surface-700/70 rounded-lg transition">
           <X class="w-5 h-5 text-surface-400" />
         </button>
@@ -10,7 +10,7 @@
 
       <form @submit.prevent="handleSubmit" class="space-y-4">
         <div>
-          <label class="block text-sm font-medium text-surface-700 dark:text-surface-200 mb-1">Selecionar Arquivos (Imagens JPEG/PNG ou Vídeos MP4)</label>
+          <label class="block text-sm font-medium text-surface-700 dark:text-surface-200 mb-1">Escolher arquivos (imagens JPEG/PNG ou vídeos MP4)</label>
           <input
             type="file"
             multiple
@@ -21,7 +21,7 @@
         </div>
 
         <div v-if="files.length > 0" class="space-y-3 pt-2 max-h-[55vh] overflow-y-auto pr-1">
-          <h4 class="text-xs font-semibold uppercase tracking-wider text-surface-500 dark:text-surface-400">
+          <h4 class="text-sm font-semibold text-surface-900 dark:text-surface-50">
             Defina o Alias de Cada Mídia (Obrigatório)
           </h4>
           <div v-for="(file, index) in files" :key="previews[index]" class="p-3 bg-surface-100/80 dark:bg-surface-900/75 rounded-xl border border-surface-200 dark:border-surface-700/80 flex gap-3">
@@ -82,7 +82,7 @@
             class="btn-primary px-5 py-2 rounded-lg text-sm font-medium flex items-center gap-1.5 disabled:opacity-50"
           >
             <Upload class="w-4 h-4" />
-            {{ isLoading ? 'Enviando...' : 'Enviar Mídias' }}
+            {{ isLoading ? 'Enviando...' : 'Enviar mídias' }}
           </button>
         </div>
       </form>

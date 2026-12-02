@@ -1,6 +1,6 @@
 <template>
-  <div v-if="postDetailModalOpen && selectedPostForDetail" class="fixed inset-0 bg-surface-950/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 overflow-auto">
-    <div class="bg-surface-50 dark:bg-surface-800 rounded-2xl w-full max-w-3xl fade-in shadow-2xl dark:shadow-card-dark my-8 border border-surface-200 dark:border-surface-700/80 overflow-hidden flex flex-col max-h-[90vh] transition-colors">
+  <div v-if="postDetailModalOpen && selectedPostForDetail" class="fixed inset-0 bg-navy-950/60 flex items-center justify-center z-50 p-4 overflow-auto">
+    <div class="bg-surface-50 dark:bg-surface-800 rounded-xl w-full max-w-3xl fade-in shadow-[0_24px_60px_-20px_rgba(10,13,20,0.45)] my-8 border border-surface-200 dark:border-surface-700/80 overflow-hidden flex flex-col max-h-[90vh] transition-colors">
       <!-- Header -->
       <div class="p-6 border-b border-surface-200 dark:border-surface-700/80 flex items-center justify-between shrink-0">
         <div class="flex items-center gap-3">
@@ -65,14 +65,14 @@
         <!-- TAB 1: Content & Medias -->
         <div v-if="activeTab === 'content'" class="space-y-6">
           <div>
-            <h4 class="text-xs font-semibold uppercase tracking-wider text-surface-500 dark:text-surface-400 mb-2">Conteúdo do Post</h4>
+            <h4 class="text-sm font-semibold text-surface-900 dark:text-surface-50 mb-2">Legenda</h4>
             <div class="p-4 bg-surface-100/70 dark:bg-surface-900/75 rounded-xl border border-surface-200 dark:border-surface-700/80 text-sm text-surface-700 dark:text-surface-200 leading-relaxed whitespace-pre-wrap">
               {{ selectedPostForDetail.content }}
             </div>
           </div>
 
           <div>
-            <h4 class="text-xs font-semibold uppercase tracking-wider text-surface-500 dark:text-surface-400 mb-2">
+            <h4 class="text-sm font-semibold text-surface-900 dark:text-surface-50 mb-2">
               Mídias Anexadas (Ordenadas por Posição)
             </h4>
             <div v-if="selectedPostForDetail.medias.length === 0" class="text-sm text-surface-500 dark:text-surface-400 p-4 border border-dashed border-surface-300 dark:border-surface-700 rounded-xl text-center">
@@ -108,7 +108,7 @@
           </div>
 
           <div v-if="selectedPostForDetail.format === 'reels'">
-            <h4 class="text-xs font-semibold uppercase tracking-wider text-surface-500 dark:text-surface-400 mb-2">Capa do Reels</h4>
+            <h4 class="text-sm font-semibold text-surface-900 dark:text-surface-50 mb-2">Capa do Reels</h4>
             <button
               v-if="selectedPostForDetail.cover_media"
               type="button"

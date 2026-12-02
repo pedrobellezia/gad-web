@@ -3,12 +3,12 @@
   <Teleport to="body">
   <div
     v-if="client"
-    class="fixed inset-0 bg-surface-950/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 overflow-auto"
+    class="fixed inset-0 bg-navy-950/60 flex items-center justify-center z-50 p-4 overflow-auto"
     role="dialog"
     aria-modal="true"
     @click.self="emit('close')"
   >
-    <div class="w-full max-w-xl bg-surface-100 dark:bg-surface-900 rounded-2xl border border-surface-200 dark:border-surface-700/80 shadow-xl p-5 fade-in">
+    <div class="w-full max-w-xl bg-surface-100 dark:bg-surface-900 rounded-xl border border-surface-200 dark:border-surface-700/80 shadow-[0_24px_60px_-20px_rgba(10,13,20,0.45)] p-5 fade-in">
       <div class="flex items-center justify-between mb-4">
         <p class="text-sm text-surface-600 dark:text-surface-300">
           Instagram de <span class="font-semibold text-surface-900 dark:text-surface-50">{{ client.user.name }}</span>

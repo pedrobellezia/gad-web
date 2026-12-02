@@ -12,7 +12,7 @@
       :key="role.key"
       class="border border-surface-200 dark:border-surface-700/80 rounded-xl p-4 bg-surface-50 dark:bg-surface-900/40"
     >
-      <h4 class="text-xs font-semibold uppercase tracking-wider text-surface-500 dark:text-surface-400 mb-3">{{ role.title }}</h4>
+      <h4 class="text-sm font-semibold text-surface-900 dark:text-surface-50 mb-3">{{ role.title }}</h4>
 
       <!-- Escolhendo outra pessoa -->
       <div v-if="editing === role.key" class="space-y-3">

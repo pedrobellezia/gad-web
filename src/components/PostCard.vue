@@ -1,6 +1,6 @@
 <template>
   <article
-    class="bg-surface-50 dark:bg-surface-800/85 rounded-2xl border border-surface-200 dark:border-surface-700/80 overflow-hidden flex flex-col shadow-xs dark:shadow-card-dark hover:border-brand-300 dark:hover:border-brand-500/40 hover:shadow-card-hover transition cursor-pointer"
+    class="bg-surface-50 dark:bg-surface-800/85 rounded-xl border border-surface-200 dark:border-surface-700/80 overflow-hidden flex flex-col hover:border-brand-300 dark:hover:border-brand-500/40 hover:shadow-card-hover transition cursor-pointer"
     @click="emit('open', post)"
   >
     <!-- Quem está ligado ao post: cliente à esquerda, redator espelhado à direita -->

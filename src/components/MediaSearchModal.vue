@@ -3,13 +3,13 @@
   <Teleport to="body">
     <div
       v-if="open"
-      class="fixed inset-0 bg-surface-950/60 backdrop-blur-xs flex items-center justify-center z-[55] p-4"
+      class="fixed inset-0 bg-navy-950/60 flex items-center justify-center z-[55] p-4"
       role="dialog"
       aria-modal="true"
       :aria-label="title"
       @click.self="close"
     >
-      <div class="w-full max-w-3xl max-h-[85vh] flex flex-col bg-surface-50 dark:bg-surface-800 rounded-2xl border border-surface-200 dark:border-surface-700/80 shadow-2xl dark:shadow-card-dark fade-in">
+      <div class="w-full max-w-3xl max-h-[85vh] flex flex-col bg-surface-50 dark:bg-surface-800 rounded-xl border border-surface-200 dark:border-surface-700/80 shadow-[0_24px_60px_-20px_rgba(10,13,20,0.45)] fade-in">
         <div class="px-5 pt-5 pb-3 flex items-start justify-between gap-3">
           <div>
             <h3 class="text-base font-semibold text-surface-900 dark:text-surface-50">{{ title }}</h3>
@@ -47,7 +47,7 @@
               :key="opt.value"
               type="button"
               @click="typeFilter = opt.value"
-              :class="['px-2.5 py-1 rounded-md font-medium transition', typeFilter === opt.value ? 'bg-brand-500 text-white' : 'text-surface-600 dark:text-surface-400 hover:text-surface-900 dark:hover:text-surface-100']"
+              :class="['px-2.5 py-1 rounded-md font-medium transition', typeFilter === opt.value ? 'bg-surface-900 text-white dark:bg-surface-100 dark:text-surface-900 font-semibold' : 'text-surface-600 dark:text-surface-400 hover:text-surface-900 dark:hover:text-surface-100']"
             >
               {{ opt.label }}
             </button>

@@ -3,13 +3,13 @@
   <Teleport to="body">
     <div
       v-if="post"
-      class="fixed inset-0 bg-surface-950/60 backdrop-blur-xs flex items-center justify-center z-50 p-4"
+      class="fixed inset-0 bg-navy-950/60 flex items-center justify-center z-50 p-4"
       role="dialog"
       aria-modal="true"
       :aria-label="title"
       @click.self="close"
     >
-      <div class="w-full max-w-md bg-surface-50 dark:bg-surface-800 rounded-2xl border border-surface-200 dark:border-surface-700/80 shadow-2xl dark:shadow-card-dark p-5 fade-in">
+      <div class="w-full max-w-md bg-surface-50 dark:bg-surface-800 rounded-xl border border-surface-200 dark:border-surface-700/80 shadow-[0_24px_60px_-20px_rgba(10,13,20,0.45)] p-5 fade-in">
         <div class="flex items-start justify-between gap-3 mb-4">
           <div class="min-w-0">
             <h3 class="text-base font-semibold text-surface-900 dark:text-surface-50">{{ title }}</h3>

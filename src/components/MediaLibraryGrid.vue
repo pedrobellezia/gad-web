@@ -10,13 +10,13 @@
           class="w-full pl-9 pr-3 py-2 rounded-lg border border-surface-300 dark:border-surface-600 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-200 dark:focus:ring-brand-500/25 outline-none text-sm bg-surface-50 dark:bg-surface-900 text-surface-800 dark:text-surface-100 placeholder:text-surface-400 dark:placeholder:text-surface-500"
         />
       </div>
-      <div class="flex gap-1 bg-surface-50 dark:bg-surface-800/90 border border-surface-200 dark:border-surface-700/80 p-1 rounded-lg text-xs">
+      <div class="flex gap-1 border border-surface-300 dark:border-surface-700 p-0.5 rounded-lg text-xs">
         <button
           v-for="opt in typeOptions"
           :key="opt.value"
           type="button"
           @click="typeFilter = opt.value"
-          :class="['px-2.5 py-1 rounded-md font-medium transition', typeFilter === opt.value ? 'bg-brand-500 text-white' : 'text-surface-600 dark:text-surface-400 hover:text-surface-900 dark:hover:text-surface-100']"
+          :class="['px-2.5 py-1 rounded-md font-medium transition', typeFilter === opt.value ? 'bg-surface-900 text-white dark:bg-surface-100 dark:text-surface-900 font-semibold' : 'text-surface-600 dark:text-surface-400 hover:text-surface-900 dark:hover:text-surface-100']"
         >
           {{ opt.label }}
         </button>
@@ -36,7 +36,7 @@
       <div
         v-for="m in filtered"
         :key="m.id"
-        class="bg-surface-50 dark:bg-surface-800/85 rounded-xl border border-surface-200 dark:border-surface-700/80 overflow-hidden flex flex-col shadow-xs dark:shadow-card-dark"
+        class="bg-surface-50 dark:bg-surface-800/85 rounded-xl border border-surface-200 dark:border-surface-700/80 overflow-hidden flex flex-col"
       >
         <button
           type="button"

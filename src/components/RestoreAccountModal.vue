@@ -1,9 +1,9 @@
 <template>
-  <div v-if="restoreAccountModalOpen" class="fixed inset-0 bg-surface-950/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-    <div class="bg-surface-50 dark:bg-surface-800 rounded-2xl p-6 w-full max-w-md fade-in shadow-2xl dark:shadow-card-dark border border-surface-200 dark:border-surface-700/80 transition-colors">
+  <div v-if="restoreAccountModalOpen" class="fixed inset-0 bg-navy-950/60 flex items-center justify-center z-50 p-4">
+    <div class="bg-surface-50 dark:bg-surface-800 rounded-xl p-6 w-full max-w-md fade-in shadow-[0_24px_60px_-20px_rgba(10,13,20,0.45)] border border-surface-200 dark:border-surface-700/80 transition-colors">
       <div class="flex items-center gap-3 mb-3 text-amber-600 dark:text-amber-400">
         <AlertTriangle class="w-6 h-6 shrink-0" />
-        <h3 class="text-lg font-semibold text-surface-900 dark:text-surface-50">Conta Desativada</h3>
+        <h3 class="text-lg font-semibold text-surface-900 dark:text-surface-50">Conta desativada</h3>
       </div>
 
       <p class="text-sm text-surface-600 dark:text-surface-300 mb-6 leading-relaxed">

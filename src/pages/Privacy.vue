@@ -88,7 +88,7 @@
       <p>Pelo art. 18 da LGPD, você pode pedir a qualquer momento:</p>
       <ul>
         <li>confirmação de que tratamos seus dados e acesso a eles;</li>
-        <li>correção de dados incompletos ou desatualizados (a maioria pode ser editada em <strong>Meu Perfil</strong>);</li>
+        <li>correção de dados incompletos ou desatualizados (a maioria pode ser editada em <strong>Conta</strong>);</li>
         <li>anonimização, bloqueio ou exclusão de dados desnecessários;</li>
         <li>portabilidade dos dados;</li>
         <li>revogação de consentimentos, como a conexão com o Instagram.</li>

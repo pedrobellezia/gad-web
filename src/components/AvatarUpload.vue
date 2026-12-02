@@ -1,11 +1,10 @@
 <template>
-  <div class="flex items-center gap-5 p-4 bg-surface-100/75 dark:bg-surface-900/75 rounded-xl border border-surface-200 dark:border-surface-700/80 transition-colors duration-200">
+  <div class="flex items-center gap-5">
     <!-- Avatar Preview -->
     <div class="relative group shrink-0">
       <div
         :class="[
-          'w-20 h-20 rounded-full flex items-center justify-center font-bold text-2xl select-none overflow-hidden shadow-xs border-2 border-surface-50 dark:border-surface-800 ring-2 ring-surface-200 dark:ring-surface-700',
-          avatarBgClass
+          'w-20 h-20 rounded-full flex items-center justify-center font-semibold text-2xl select-none overflow-hidden bg-surface-200 text-surface-700 dark:bg-surface-800 dark:text-surface-200'
         ]"
       >
         <img
@@ -30,13 +29,13 @@
 
     <!-- Actions -->
     <div class="flex-1 min-w-0">
-      <h4 class="text-sm font-semibold text-surface-800 dark:text-surface-100 mb-0.5">Foto de Perfil</h4>
-      <p class="text-xs text-surface-500 dark:text-surface-400 mb-3">Formatos aceitos: PNG ou JPEG (máx. 5MB)</p>
+      <h4 class="text-sm font-semibold text-surface-900 dark:text-surface-50 mb-0.5">Foto de perfil</h4>
+      <p class="text-sm text-surface-500 dark:text-surface-400 mb-3">PNG ou JPEG, até 5 MB.</p>
 
       <div class="flex items-center gap-2 flex-wrap">
         <label
           :class="[
-            'btn-primary px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer inline-flex items-center gap-1.5',
+            'btn-secondary px-3.5 py-2 rounded-lg text-sm font-semibold cursor-pointer inline-flex items-center gap-1.5 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand-600',
             { 'opacity-50 pointer-events-none': isUploading }
           ]"
         >
@@ -45,7 +44,7 @@
           <input
             type="file"
             accept="image/png, image/jpeg, image/jpg"
-            class="hidden"
+            class="sr-only"
             :disabled="isUploading"
             @change="handleFileChange"
           />
@@ -56,7 +55,7 @@
           type="button"
           :disabled="isUploading"
           @click="handleRemoveAvatar"
-          class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-medium text-danger dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/15 hover:border-red-200 dark:hover:border-red-500/30 inline-flex items-center gap-1.5 disabled:opacity-50"
+          class="px-3 py-2 rounded-lg text-sm font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 inline-flex items-center gap-1.5 disabled:opacity-50 transition-colors"
         >
           <Trash2 class="w-3.5 h-3.5" />
           Remover

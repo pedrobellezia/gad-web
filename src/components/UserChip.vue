@@ -11,7 +11,7 @@
       <span v-else>{{ initials }}</span>
     </div>
     <div class="min-w-0 leading-tight">
-      <p v-if="label" class="text-[10px] uppercase tracking-wider text-surface-500 dark:text-surface-400">{{ label }}</p>
+      <p v-if="label" class="text-[11px] text-surface-500 dark:text-surface-400">{{ label }}</p>
       <p
         :class="['truncate', size === 'sm' ? 'text-xs' : 'text-sm', user ? 'font-medium text-surface-800 dark:text-surface-100' : 'italic text-surface-500 dark:text-surface-400']"
         :title="displayName"

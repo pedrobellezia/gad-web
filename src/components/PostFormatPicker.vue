@@ -11,7 +11,7 @@
         :class="[
           'px-3 py-1.5 rounded-md font-medium transition disabled:cursor-not-allowed',
           model === opt.value
-            ? 'bg-brand-500 text-white'
+            ? 'bg-surface-900 text-white dark:bg-surface-100 dark:text-surface-900 font-semibold'
             : 'text-surface-600 dark:text-surface-400 hover:text-surface-900 dark:hover:text-surface-100 disabled:hover:text-surface-600 dark:disabled:hover:text-surface-400'
         ]"
       >

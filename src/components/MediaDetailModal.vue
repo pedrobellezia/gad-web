@@ -1,6 +1,6 @@
 <template>
-  <div v-if="mediaDetailModalOpen && selectedMediaForDetail" class="fixed inset-0 bg-surface-950/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 overflow-auto">
-    <div class="bg-surface-50 dark:bg-surface-800 rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col fade-in shadow-2xl dark:shadow-card-dark border border-surface-200 dark:border-surface-700/80 overflow-hidden transition-colors">
+  <div v-if="mediaDetailModalOpen && selectedMediaForDetail" class="fixed inset-0 bg-navy-950/60 flex items-center justify-center z-50 p-4 overflow-auto">
+    <div class="bg-surface-50 dark:bg-surface-800 rounded-xl w-full max-w-2xl max-h-[90vh] flex flex-col fade-in shadow-[0_24px_60px_-20px_rgba(10,13,20,0.45)] border border-surface-200 dark:border-surface-700/80 overflow-hidden transition-colors">
       <!-- Header -->
       <div class="p-6 border-b border-surface-200 dark:border-surface-700/80 flex items-center justify-between gap-3">
         <h3 class="text-lg font-bold text-surface-900 dark:text-surface-50 truncate" :title="selectedMediaForDetail.alias">
@@ -64,7 +64,7 @@
 
           <!-- Designer (só a agência troca a autoria) -->
           <section v-if="isAgency || selectedMediaForDetail.designer !== undefined" class="p-4 bg-surface-100/80 dark:bg-surface-900/75 rounded-xl border border-surface-200 dark:border-surface-700/80">
-            <h4 class="text-xs font-semibold uppercase tracking-wider text-surface-600 dark:text-surface-300 mb-3">Designer</h4>
+            <h4 class="text-sm font-semibold text-surface-900 dark:text-surface-50 mb-3">Designer</h4>
 
             <div v-if="editingDesigner" class="space-y-3">
               <MemberPicker
@@ -122,7 +122,7 @@
 
           <!-- Edição do nome -->
           <form v-if="canEditMedia" @submit.prevent="handleSaveAlias" class="p-4 bg-surface-100/80 dark:bg-surface-900/75 rounded-xl border border-surface-200 dark:border-surface-700/80 space-y-3">
-            <label class="block text-xs font-semibold uppercase tracking-wider text-surface-600 dark:text-surface-300">Nome da mídia</label>
+            <label class="block text-sm font-semibold text-surface-900 dark:text-surface-50">Nome da mídia</label>
             <div class="flex gap-2">
               <input
                 v-model="newAlias"

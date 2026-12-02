@@ -17,7 +17,7 @@
       </button>
     </div>
 
-    <div class="bg-surface-50 dark:bg-surface-800/85 rounded-2xl border border-surface-200 dark:border-surface-700/80 shadow-xs dark:shadow-card-dark">
+    <div class="bg-surface-50 dark:bg-surface-800/85 rounded-xl border border-surface-200 dark:border-surface-700/80">
       <div class="p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center gap-6">
         <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden shrink-0 bg-surface-200 dark:bg-surface-700 flex items-center justify-center text-2xl font-semibold text-surface-600 dark:text-surface-300">
           <img

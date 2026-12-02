@@ -2,13 +2,13 @@
   <Teleport to="body">
     <div
       v-if="current"
-      class="fixed inset-0 bg-surface-950/60 backdrop-blur-xs flex items-center justify-center z-[60] p-4"
+      class="fixed inset-0 bg-navy-950/60 flex items-center justify-center z-[60] p-4"
       @click.self="cancel"
     >
       <div
         role="dialog"
         aria-modal="true"
-        class="bg-surface-50 dark:bg-surface-800 rounded-2xl p-6 w-full max-w-md fade-in shadow-2xl dark:shadow-card-dark border border-surface-200 dark:border-surface-700/80 transition-colors"
+        class="bg-surface-50 dark:bg-surface-800 rounded-xl p-6 w-full max-w-md fade-in shadow-[0_24px_60px_-20px_rgba(10,13,20,0.45)] border border-surface-200 dark:border-surface-700/80 transition-colors"
       >
         <!-- Confirm -->
         <template v-if="current.kind === 'confirm' && current.confirm">

@@ -1,7 +1,7 @@
 <template>
   <div
     v-if="viewerMedia"
-    class="fixed inset-0 z-[60] bg-surface-950/90 backdrop-blur-xs flex flex-col"
+    class="fixed inset-0 z-[60] bg-navy-950/90 flex flex-col"
     role="dialog"
     aria-modal="true"
     :aria-label="viewerMedia.alias"

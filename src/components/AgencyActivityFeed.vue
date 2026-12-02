@@ -1,41 +1,48 @@
 <template>
   <div>
-    <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
-      <div>
-        <h2 class="text-2xl font-bold text-surface-900 dark:text-surface-50">Atividades</h2>
-        <p class="text-sm text-surface-500 dark:text-surface-400">Tudo o que aconteceu na agência, incluindo itens já excluídos e membros que saíram</p>
-      </div>
-      <button
-        type="button"
-        @click="reload"
-        :disabled="isLoading"
-        class="btn-secondary px-3 py-2 rounded-lg text-sm font-medium inline-flex items-center gap-2 disabled:opacity-50"
-      >
-        <RefreshCw :class="['w-4 h-4', { 'animate-spin': isLoading }]" />Atualizar
-      </button>
-    </div>
+    <PageHeader title="Atividades" description="Tudo o que aconteceu na agência, inclusive itens excluídos e membros que saíram.">
+      <template #actions>
+        <button
+          type="button"
+          @click="reload"
+          :disabled="isLoading"
+          class="btn-secondary px-4 py-2 rounded-lg text-sm font-semibold inline-flex items-center gap-2 disabled:opacity-50"
+        >
+          <RefreshCw :class="['w-4 h-4', { 'animate-spin': isLoading }]" />Atualizar
+        </button>
+      </template>
+    </PageHeader>
 
-    <div class="relative max-w-3xl mb-3">
-      <Search class="w-4 h-4 text-surface-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+    <div class="relative max-w-3xl mb-4">
+      <Search class="w-4 h-4 text-surface-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
       <input
         v-model="search"
         type="search"
         maxlength="100"
-        placeholder="Buscar por nome, post, mídia ou qualquer texto da atividade..."
-        class="w-full pl-9 pr-3 py-2.5 rounded-lg border border-surface-300 dark:border-surface-600 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-200 dark:focus:ring-brand-500/25 outline-none text-sm bg-surface-50 dark:bg-surface-900 text-surface-800 dark:text-surface-100 placeholder:text-surface-400 dark:placeholder:text-surface-500"
+        aria-label="Buscar nas atividades"
+        placeholder="Buscar por nome, post ou mídia"
+        :class="[fieldInputClass, 'pl-10']"
       />
     </div>
 
-    <div class="flex flex-wrap gap-1.5 bg-surface-50 dark:bg-surface-800/90 border border-surface-200 dark:border-surface-700/80 p-1 rounded-lg text-xs w-fit mb-6">
-      <button
-        v-for="opt in filterOptions"
-        :key="opt.value"
-        type="button"
-        @click="setFilter(opt.value)"
-        :class="['px-2.5 py-1 rounded-md font-medium transition', filter === opt.value ? 'bg-brand-500 text-white' : 'text-surface-600 dark:text-surface-400 hover:text-surface-900 dark:hover:text-surface-100']"
-      >
-        {{ opt.label }}
-      </button>
+    <div class="-mx-4 sm:mx-0 px-4 sm:px-0 overflow-x-auto mb-6">
+      <div role="tablist" aria-label="Filtrar atividades" class="flex gap-1 border-b border-surface-200 dark:border-surface-800 min-w-max">
+        <button
+          v-for="opt in filterOptions"
+          :key="opt.value"
+          type="button"
+          role="tab"
+          :aria-selected="filter === opt.value"
+          @click="setFilter(opt.value)"
+          :class="[
+            'relative px-3 pt-2 pb-3 text-sm whitespace-nowrap transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600 rounded-t-md',
+            filter === opt.value ? 'text-surface-900 dark:text-surface-50 font-semibold' : 'text-surface-500 dark:text-surface-400 hover:text-surface-900 dark:hover:text-surface-100'
+          ]"
+        >
+          {{ opt.label }}
+          <span v-if="filter === opt.value" class="absolute left-2 right-2 -bottom-px h-0.5 rounded-full bg-brand-600 dark:bg-brand-400"></span>
+        </button>
+      </div>
     </div>
 
     <div class="max-w-3xl">
@@ -62,6 +69,8 @@
 </template>
 
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue'
+import { fieldInputClass } from '@/components/auth/fieldClass'
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { auditApi, type AuditLogParams } from '@/api/audit'
 import type { AuditLogItem } from '@/types/api'

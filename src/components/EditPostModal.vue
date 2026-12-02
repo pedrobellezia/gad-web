@@ -1,6 +1,6 @@
 <template>
-  <div v-if="editPostModalOpen && selectedPostForEdit" class="fixed inset-0 bg-surface-950/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 overflow-auto">
-    <div class="bg-surface-50 dark:bg-surface-800 rounded-2xl p-6 w-full max-w-2xl fade-in shadow-2xl dark:shadow-card-dark my-8 border border-surface-200 dark:border-surface-700/80 transition-colors">
+  <div v-if="editPostModalOpen && selectedPostForEdit" class="fixed inset-0 bg-navy-950/60 flex items-center justify-center z-50 p-4 overflow-auto">
+    <div class="bg-surface-50 dark:bg-surface-800 rounded-xl p-6 w-full max-w-2xl fade-in shadow-[0_24px_60px_-20px_rgba(10,13,20,0.45)] my-8 border border-surface-200 dark:border-surface-700/80 transition-colors">
       <div class="flex items-center justify-between mb-4">
         <div>
           <h3 class="text-lg font-semibold text-surface-900 dark:text-surface-50">Editar Post</h3>
@@ -20,7 +20,7 @@
         <PostFormatPicker v-model="formatModel" :disabled="selectedPostForEdit.status !== 'draft'" />
 
         <div>
-          <label class="block text-sm font-medium text-surface-700 dark:text-surface-200 mb-1">Título do Post <span class="text-danger dark:text-red-400" aria-hidden="true">*</span></label>
+          <label class="block text-sm font-medium text-surface-700 dark:text-surface-200 mb-1">Título do post <span class="text-danger dark:text-red-400" aria-hidden="true">*</span></label>
           <input
             v-model="form.title"
             type="text"
@@ -30,7 +30,7 @@
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-surface-700 dark:text-surface-200 mb-1">Conteúdo do Post <span class="text-danger dark:text-red-400" aria-hidden="true">*</span></label>
+          <label class="block text-sm font-medium text-surface-700 dark:text-surface-200 mb-1">Legenda <span class="text-danger dark:text-red-400" aria-hidden="true">*</span></label>
           <textarea
             v-model="form.content"
             required
@@ -41,7 +41,7 @@
 
         <PostMediaPicker
           v-model="selectedMedias"
-          label="Mídias Anexadas e Posições"
+          label="Mídias e ordem"
           :library="medias"
           :known="knownMedias"
           :format="format"
@@ -64,7 +64,7 @@
             Cancelar
           </button>
           <button type="submit" :disabled="isLoading" class="btn-primary px-4 py-2 rounded-lg text-sm font-medium disabled:opacity-50">
-            {{ isLoading ? 'Salvando...' : 'Salvar Alterações' }}
+            {{ isLoading ? 'Salvando...' : 'Salvar alterações' }}
           </button>
         </div>
       </form>

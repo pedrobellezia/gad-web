@@ -16,7 +16,7 @@
     </LegalSection>
 
     <LegalSection id="conta" :number="2" title="Desativar a sua conta">
-      <p><strong>Cliente, redator ou designer:</strong> entre no painel, abra <strong>Meu Perfil</strong> e clique em <strong>Desativar conta</strong>.</p>
+      <p><strong>Cliente, redator ou designer:</strong> entre no painel, abra <strong>Conta</strong> e clique em <strong>Desativar conta</strong>.</p>
       <ul>
         <li>a conta pode ser restaurada por <strong>30 dias</strong>;</li>
         <li>depois desse prazo, os dados cadastrais são excluídos definitivamente.</li>

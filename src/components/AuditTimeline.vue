@@ -22,7 +22,7 @@
         </div>
 
         <!-- Card de Log -->
-        <div class="bg-surface-50 dark:bg-surface-900/75 border border-surface-200 dark:border-surface-700/80 rounded-xl p-3.5 shadow-xs dark:shadow-card-dark hover:border-surface-300 dark:hover:border-surface-600 transition">
+        <div class="bg-surface-50 dark:bg-surface-900/75 border border-surface-200 dark:border-surface-700/80 rounded-xl p-3.5 hover:border-surface-300 dark:hover:border-surface-600 transition">
           <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
             <div class="flex items-center gap-1.5 flex-wrap">
               <span

@@ -1,8 +1,8 @@
 <template>
-  <div v-if="approvalModalOpen && selectedPostForApproval" class="fixed inset-0 bg-surface-950/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-    <div class="bg-surface-50 dark:bg-surface-800 rounded-2xl p-6 w-full max-w-md fade-in shadow-2xl dark:shadow-card-dark border border-surface-200 dark:border-surface-700/80 transition-colors">
+  <div v-if="approvalModalOpen && selectedPostForApproval" class="fixed inset-0 bg-navy-950/60 flex items-center justify-center z-50 p-4">
+    <div class="bg-surface-50 dark:bg-surface-800 rounded-xl p-6 w-full max-w-md fade-in shadow-[0_24px_60px_-20px_rgba(10,13,20,0.45)] border border-surface-200 dark:border-surface-700/80 transition-colors">
       <h3 class="text-lg font-semibold text-surface-900 dark:text-surface-50 mb-2">
-        {{ currentApprovalAction === 'approve' ? 'Aprovar Publicação' : 'Reprovar Publicação' }}
+        {{ currentApprovalAction === 'approve' ? 'Aprovar post' : 'Reprovar post' }}
       </h3>
       <p class="text-sm text-surface-500 dark:text-surface-400 mb-4">
         Post: <strong class="text-surface-800 dark:text-surface-200">{{ selectedPostForApproval.title }}</strong>
@@ -31,7 +31,7 @@
           :disabled="isLoading"
           :class="['px-4 py-2 rounded-lg text-sm font-medium text-surface-50 disabled:opacity-50 transition', currentApprovalAction === 'approve' ? 'bg-emerald-600 hover:bg-emerald-700 dark:bg-mint-600 dark:hover:bg-mint-700' : 'bg-red-600 hover:bg-red-700']"
         >
-          {{ isLoading ? 'Processando...' : currentApprovalAction === 'approve' ? 'Confirmar Aprovação' : 'Confirmar Reprovação' }}
+          {{ isLoading ? 'Processando...' : currentApprovalAction === 'approve' ? 'Confirmar aprovação' : 'Confirmar reprovação' }}
         </button>
       </div>
     </div>
