@@ -22,7 +22,8 @@ export function useDashboardSection<T extends string>(sections: readonly T[], fa
   watch(current, (section) => {
     if (fromUrl() === section) return
     // A aba padrão fica sem parâmetro, para a URL principal continuar limpa
-    const query = { ...route.query, aba: section === fallback ? undefined : section }
+    // Trocar de aba fecha o post que estiver aberto (?post=)
+    const query = { ...route.query, aba: section === fallback ? undefined : section, post: undefined }
     router.push({ query })
   })
 

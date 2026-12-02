@@ -7,13 +7,14 @@ import {
 } from '@/api/posts'
 import type { PostItem, PostStatus, CommentItem } from '@/types/api'
 import { useToast } from './useToast'
-import { useModals } from './useModals'
 
 const posts = ref<PostItem[]>([])
 const currentPost = ref<PostItem | null>(null)
 const comments = ref<CommentItem[]>([])
 const activeFilter = ref<string>('all')
 const isLoading = ref<boolean>(false)
+// A lista já foi carregada ao menos uma vez (para a página do post não dizer "não encontrado" antes da hora)
+const postsLoaded = ref<boolean>(false)
 
 const statusLabels: Record<PostStatus, string> = {
   draft: 'rascunho',
@@ -28,7 +29,6 @@ const statusLabels: Record<PostStatus, string> = {
 
 export function usePosts() {
   const { showToast } = useToast()
-  const { selectedPostForDetail } = useModals()
 
   const filteredPosts = computed(() => {
     if (activeFilter.value === 'all') return posts.value
@@ -44,6 +44,7 @@ export function usePosts() {
     try {
       const data = await postsApi.getPosts(params)
       posts.value = data
+      postsLoaded.value = true
       return data
     } catch (err: any) {
       showToast(err.message || 'Erro ao carregar posts', 'error')
@@ -58,13 +59,8 @@ export function usePosts() {
     try {
       const data = await postsApi.getPosts(params)
       if (JSON.stringify(data) === JSON.stringify(posts.value)) return
+      // A página do post lê da lista, então fica em dia sozinha
       posts.value = data
-      // Mantém a visão detalhada aberta em dia (ex.: cliente aprovou enquanto o redator olhava)
-      const open = selectedPostForDetail.value
-      if (open) {
-        const fresh = data.find(p => p.id === open.id)
-        if (fresh && fresh.version !== open.version) selectedPostForDetail.value = fresh
-      }
     } catch {
       // Silencioso: a próxima tentativa ou a ação do usuário mostram o erro
     }
@@ -121,7 +117,6 @@ export function usePosts() {
     const index = posts.value.findIndex(p => p.id === updated.id)
     if (index !== -1) posts.value[index] = updated
     if (currentPost.value?.id === updated.id) currentPost.value = updated
-    if (selectedPostForDetail.value?.id === updated.id) selectedPostForDetail.value = updated
   }
 
   async function publishPost(post: PostItem, scheduledFor: string | null = null) {
@@ -255,6 +250,8 @@ export function usePosts() {
     activeFilter,
     filteredPosts,
     isLoading,
+    postsLoaded,
+    replacePost,
     setFilter,
     fetchPosts,
     refreshPostsSilently,

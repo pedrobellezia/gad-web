@@ -1,5 +1,5 @@
 <template>
-  <!-- Ações de publicação no card (agência e redator autor): Aprovado, Agendado, Publicando e Publicado -->
+  <!-- Ações de publicação na página do post (agência e redator autor): Aprovado, Agendado, Publicando e Publicado -->
   <div v-if="post.status === 'approved'" class="flex-1 min-w-0">
     <p v-if="errorMessage" class="text-xs text-danger dark:text-red-400 leading-snug mb-1.5">{{ errorMessage }}</p>
     <div class="flex gap-2">

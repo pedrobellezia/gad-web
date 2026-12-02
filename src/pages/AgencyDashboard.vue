@@ -1,5 +1,6 @@
 <template>
   <DashboardShell v-model="currentSection" :items="navItems">
+    <PostRouteView :posts="posts" back-label="Posts">
     <!-- Posts -->
     <section v-if="currentSection === 'overview'">
       <PageHeader title="Posts" description="Tudo o que a equipe está produzindo para os clientes da agência." />
@@ -10,31 +11,11 @@
         {{ activeFilter === 'all' ? 'Nenhum post ainda. Os redatores criam os posts no painel deles.' : 'Nenhum post com esse status.' }}
       </p>
 
-      <div v-else class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
-        <PostCard v-for="post in filteredPosts" :key="post.id" :post="post" @open="openPostDetailModal">
-          <template #actions>
-            <span v-if="post.status === 'denied'" class="flex-1 text-xs text-surface-500 dark:text-surface-400">Reprovado pelo cliente</span>
-            <button
-              v-else-if="post.status === 'draft' || post.status === 'changes_requested'"
-              @click="sendToReview(post)"
-              class="btn-primary flex-1 px-3 py-1.5 rounded-lg text-xs font-semibold"
-            >
-              {{ post.status === 'changes_requested' ? 'Reenviar para revisão' : 'Enviar para revisão' }}
-            </button>
-            <span v-else-if="post.status === 'review'" class="flex-1 text-xs text-surface-500 dark:text-surface-400">Aguardando o cliente</span>
-            <PostPublishActions v-else :post="post" @publish="openPublish" />
-            <button
-              v-if="canDelete(post)"
-              @click="handleDeletePost(post.id)"
-              class="p-2 text-surface-500 dark:text-surface-400 hover:text-red-600 dark:hover:text-red-400 rounded-lg hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors"
-              title="Excluir post"
-              aria-label="Excluir post"
-            >
-              <Trash2 class="w-4 h-4" />
-            </button>
-          </template>
-        </PostCard>
-      </div>
+      <ul v-else class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-x-4 gap-y-8">
+          <li v-for="post in filteredPosts" :key="post.id">
+          <PostTile :post="post" :href="postHref(post)" @open="openPostPage" />
+        </li>
+        </ul>
     </section>
 
     <!-- Biblioteca -->
@@ -145,14 +126,13 @@
 
     <!-- Atividades -->
     <AgencyActivityFeed v-if="currentSection === 'activity'" />
+    </PostRouteView>
   </DashboardShell>
 
-  <PublishDialog v-model:post="publishTarget" :initial-mode="publishMode" />
 
   <!-- Modals -->
   <CreatePostModal />
   <EditPostModal />
-  <PostDetailModal />
   <MediaDetailModal />
   <InstagramClientModal :client="instagramClient" @close="instagramClient = null" />
 </template>
@@ -160,12 +140,13 @@
 <script setup lang="ts">
 import { useDialog } from '@/composables/useDialog'
 import { ref, computed, onMounted } from 'vue'
-import PostCard from '@/components/PostCard.vue'
+import PostTile from '@/components/post/PostTile.vue'
+import PostRouteView from '@/components/post/PostRouteView.vue'
+import { useOpenPost } from '@/composables/useOpenPost'
 import DashboardShell from '@/components/DashboardShell.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import CreatePostModal from '@/components/CreatePostModal.vue'
 import EditPostModal from '@/components/EditPostModal.vue'
-import PostDetailModal from '@/components/PostDetailModal.vue'
 import MediaDetailModal from '@/components/MediaDetailModal.vue'
 import MediaLibraryGrid from '@/components/MediaLibraryGrid.vue'
 import MemberGroupCard from '@/components/MemberGroupCard.vue'
@@ -182,10 +163,7 @@ import { useToast } from '@/composables/useToast'
 import AgencyActivityFeed from '@/components/AgencyActivityFeed.vue'
 import type { AgencyMember, PostItem, PostStatus, InviteTokenItem } from '@/types/api'
 import PostStatusSummary from '@/components/PostStatusSummary.vue'
-import PostPublishActions from '@/components/PostPublishActions.vue'
-import PublishDialog from '@/components/PublishDialog.vue'
 import { countByStatus } from '@/utils/postStatus'
-import { formatIssue } from '@/utils/postFormat'
 import {
   LayoutDashboard, Image, Users, Activity,
   Plus, Edit, Trash2, Copy, UserMinus
@@ -203,12 +181,13 @@ const navItems = [
 
 
 const { fetchProfile } = useAuth()
-const { posts, filteredPosts, activeFilter, setFilter, fetchPosts, refreshPostsSilently, updateStatus, deletePost } = usePosts()
+const { posts, filteredPosts, activeFilter, setFilter, fetchPosts, refreshPostsSilently } = usePosts()
+const { postHref, openPostPage } = useOpenPost(posts)
 useAutoRefresh(() => refreshPostsSilently())
 usePublishingRefresh(posts, () => refreshPostsSilently())
 const { medias, fetchMedias } = useMedia()
 const { tokens, clients, writers, designers, fetchTokens, createTokens, deleteToken, fetchAllMembers, unlinkMember, setClientPremium } = useAgencyMembers()
-const { openPostDetailModal, openMediaDetailModal } = useModals()
+const { openMediaDetailModal } = useModals()
 const { showToast } = useToast()
 
 onMounted(async () => {
@@ -223,37 +202,6 @@ onMounted(async () => {
 
 const statusCounts = computed(() => countByStatus(posts.value))
 
-
-async function sendToReview(post: PostItem) {
-  if (post.medias.length === 0) {
-    showToast('O post precisa de pelo menos 1 mídia anexada para entrar em revisão!', 'error')
-    return
-  }
-  const issue = formatIssue(post.format, post.medias.map(pm => pm.media.media_type))
-  if (issue) {
-    showToast(issue, 'error')
-    return
-  }
-  await updateStatus(post.id, 'review', post.version)
-}
-
-// Post aberto no diálogo de publicar e o modo escolhido no card
-const publishTarget = ref<PostItem | null>(null)
-const publishMode = ref<'now' | 'schedule'>('now')
-function openPublish(post: PostItem, mode: 'now' | 'schedule') {
-  publishMode.value = mode
-  publishTarget.value = post
-}
-
-// Publicado é registro; Agendado e Publicando estão travados
-function canDelete(post: PostItem): boolean {
-  return !['published', 'scheduled', 'publishing'].includes(post.status)
-}
-
-async function handleDeletePost(postId: string) {
-  if (!(await confirmDialog({ title: 'Excluir post', message: 'Deseja realmente excluir este post?', confirmLabel: 'Excluir', danger: true }))) return
-  await deletePost(postId)
-}
 
 // Gera um token na hora e já copia, para colar direto no convite
 const isGeneratingToken = ref(false)

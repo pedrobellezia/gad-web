@@ -1,11 +1,12 @@
 <template>
   <DashboardShell v-model="currentSection" :items="navItems">
+    <PostRouteView :posts="posts" :back-label="currentSection === 'history' ? 'Histórico' : 'Para aprovar'">
     <!-- Para aprovar -->
     <section v-if="currentSection === 'posts'">
       <PageHeader
         title="Para aprovar"
         :description="pendingReviewCount > 0
-          ? `${pendingReviewCount} ${pendingReviewCount === 1 ? 'post espera' : 'posts esperam'} a sua decisão. Aprove ou reprove com um comentário para a equipe ajustar.`
+          ? `${pendingReviewCount} ${pendingReviewCount === 1 ? 'post espera' : 'posts esperam'} a sua decisão. Abra o post para aprovar, pedir alteração ou reprovar.`
           : 'Quando a agência mandar um post para você revisar, ele aparece aqui.'"
       >
         <template #actions>
@@ -31,25 +32,21 @@
         </p>
       </div>
 
-      <div v-else class="space-y-6 max-w-4xl">
-        <ApprovalPostCard
-          v-for="post in pendingReviewPosts"
-          :key="post.id"
-          :post="post"
-          @open="openPostDetailModal"
-          @approve="openApprovalModal($event, 'approve')"
-          @deny="openApprovalModal($event, 'deny')"
-          @request-changes="openApprovalModal($event, 'request_changes')"
-        />
-      </div>
+      <ul v-else class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-x-4 gap-y-8">
+        <li v-for="post in pendingReviewPosts" :key="post.id">
+          <PostTile :post="post" :href="postHref(post)" @open="openPostPage" />
+        </li>
+      </ul>
 
       <!-- Pedidos de alteração em andamento: a equipe está ajustando -->
       <div v-if="changesRequestedPosts.length > 0" class="mt-14 pt-10 border-t border-surface-200 dark:border-surface-800">
         <h2 class="font-display text-lg font-bold text-surface-900 dark:text-surface-50">Esperando ajustes</h2>
         <p class="mt-1 mb-6 text-sm text-surface-600 dark:text-surface-400">Você pediu alteração nestes posts. Quando a equipe reenviar, eles voltam para cima para você aprovar.</p>
-        <div class="space-y-6 max-w-4xl">
-          <ApprovalPostCard v-for="post in changesRequestedPosts" :key="post.id" :post="post" @open="openPostDetailModal" />
-        </div>
+        <ul class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-x-4 gap-y-8">
+          <li v-for="post in changesRequestedPosts" :key="post.id">
+            <PostTile :post="post" :href="postHref(post)" @open="openPostPage" />
+          </li>
+        </ul>
       </div>
     </section>
 
@@ -61,9 +58,11 @@
         Nenhum post no histórico ainda.
       </p>
 
-      <div v-else class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
-        <PostCard v-for="post in historyPosts" :key="post.id" :post="post" @open="openPostDetailModal" />
-      </div>
+      <ul v-else class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-x-4 gap-y-8">
+        <li v-for="post in historyPosts" :key="post.id">
+          <PostTile :post="post" :href="postHref(post)" @open="openPostPage" />
+        </li>
+      </ul>
     </section>
 
     <!-- Instagram -->
@@ -114,11 +113,11 @@
         @deactivate="handleDeactivateAccount"
       />
     </section>
+    </PostRouteView>
   </DashboardShell>
 
   <!-- Modais -->
   <ApprovalModal />
-  <PostDetailModal />
 </template>
 
 <script setup lang="ts">
@@ -128,20 +127,19 @@ import { useAuth } from '@/composables/useAuth'
 import { useDashboardSection } from '@/composables/useDashboardSection'
 import { usePosts } from '@/composables/usePosts'
 import { useAutoRefresh } from '@/composables/useAutoRefresh'
-import { useModals } from '@/composables/useModals'
 import { useToast } from '@/composables/useToast'
 import { agencyApi } from '@/api/agency'
 import { meApi } from '@/api/me'
 import type { AgencyPublic } from '@/types/api'
-import PostCard from '@/components/PostCard.vue'
+import PostTile from '@/components/post/PostTile.vue'
+import PostRouteView from '@/components/post/PostRouteView.vue'
+import { useOpenPost } from '@/composables/useOpenPost'
 import DashboardShell from '@/components/DashboardShell.vue'
 import PageHeader from '@/components/PageHeader.vue'
-import ApprovalPostCard from '@/components/ApprovalPostCard.vue'
 import AgencyLinkForm from '@/components/AgencyLinkForm.vue'
 import AccountSettings from '@/components/AccountSettings.vue'
 import LinkedAgencyOverview from '@/components/LinkedAgencyOverview.vue'
 import ApprovalModal from '@/components/ApprovalModal.vue'
-import PostDetailModal from '@/components/PostDetailModal.vue'
 import { CheckSquare, History, Camera, User, RefreshCw } from '@lucide/vue'
 import InstagramProfile from '@/components/instagram/InstagramProfile.vue'
 import InstagramConnect from '@/components/instagram/InstagramConnect.vue'
@@ -156,8 +154,9 @@ const isPremium = computed(() => {
   return !!profile && 'is_premium' in profile && !!profile.is_premium
 })
 const { posts, isLoading, fetchPosts, refreshPostsSilently } = usePosts()
+const { postHref, openPostPage } = useOpenPost(posts)
 useAutoRefresh(() => refreshPostsSilently())
-const { openApprovalModal, openPostDetailModal } = useModals()
+
 const { showToast } = useToast()
 
 const currentSection = useDashboardSection(['posts', 'history', 'instagram', 'account'] as const, 'posts')

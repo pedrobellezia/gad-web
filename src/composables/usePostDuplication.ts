@@ -9,14 +9,13 @@ const SUFFIX = ' (cópia)'
  * para o redator revisar antes de criar. O original não é alterado.
  */
 export function usePostDuplication() {
-  const { openCreatePostModal, closePostDetailModal } = useModals()
+  const { openCreatePostModal } = useModals()
 
   function duplicateAsDraft(post: PostItem) {
     const title = post.title.length + SUFFIX.length > MAX_TITLE
       ? post.title.slice(0, MAX_TITLE - SUFFIX.length) + SUFFIX
       : post.title + SUFFIX
 
-    closePostDetailModal()
     openCreatePostModal({
       title,
       content: post.content,

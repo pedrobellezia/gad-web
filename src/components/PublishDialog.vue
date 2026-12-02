@@ -100,7 +100,7 @@ import { SCHEDULE_MIN_MINUTES, toLocalInputValue } from '@/utils/publish'
 
 // Post aberto no diálogo; null fecha
 const post = defineModel<PostItem | null>('post', { required: true })
-// Modo em que o diálogo abre (botão "Publicar" ou "Agendar" do card)
+// Modo em que o diálogo abre (botão "Publicar" ou "Agendar" da página do post)
 const props = withDefaults(defineProps<{ initialMode?: 'now' | 'schedule' }>(), { initialMode: 'now' })
 
 const { publishPost } = usePosts()

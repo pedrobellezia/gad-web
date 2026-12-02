@@ -2,7 +2,7 @@
   <!-- Último comentário do post, de quem for e em qualquer status: nome e texto, cortado com reticências -->
   <p
     v-if="last"
-    :class="['text-surface-700 dark:text-surface-200 break-words', size === 'md' ? 'text-sm line-clamp-2' : 'text-xs line-clamp-2']"
+    :class="['text-surface-700 dark:text-surface-200 break-words', size === 'md' ? 'text-sm' : 'text-xs', lines === 1 ? 'line-clamp-1' : 'line-clamp-2']"
     :title="authorName ? `${authorName}: ${last.content}` : last.content"
   >
     <strong v-if="authorName" class="font-semibold text-surface-900 dark:text-surface-50">{{ authorName }}:</strong>
@@ -17,7 +17,8 @@ import type { PostItem } from '@/types/api'
 const props = withDefaults(defineProps<{
   post: PostItem
   size?: 'sm' | 'md'
-}>(), { size: 'sm' })
+  lines?: 1 | 2
+}>(), { size: 'sm', lines: 2 })
 
 // A API manda os comentários do mais antigo para o mais novo; ordena para garantir
 const last = computed(() => {

@@ -1,5 +1,6 @@
 <template>
   <DashboardShell v-model="currentSection" :items="navItems">
+    <PostRouteView :posts="posts" back-label="Posts">
     <!-- Posts -->
     <section v-if="currentSection === 'posts'">
       <PageHeader title="Posts" description="Monte os posts com as artes da biblioteca, mande para o cliente aprovar e publique no Instagram.">
@@ -48,38 +49,11 @@
           Nenhum post com esse status.
         </p>
 
-        <div v-else class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
-          <PostCard v-for="post in visiblePosts" :key="post.id" :post="post" @open="openPostDetailModal">
-            <template v-if="isMyPost(post) || post.status === 'denied' || post.status === 'published'" #actions>
-              <button
-                v-if="post.status === 'denied'"
-                @click="duplicateAsDraft(post)"
-                class="flex-1 btn-secondary px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5"
-                title="Criar um rascunho novo com o conteúdo deste post"
-              >
-                <Copy class="w-3.5 h-3.5" />Duplicar como rascunho
-              </button>
-              <button
-                v-else-if="post.status === 'draft' || post.status === 'changes_requested'"
-                @click="sendToReview(post)"
-                class="btn-primary flex-1 px-3 py-1.5 rounded-lg text-xs font-semibold"
-              >
-                {{ post.status === 'changes_requested' ? 'Reenviar para revisão' : 'Enviar para revisão' }}
-              </button>
-              <span v-else-if="post.status === 'review'" class="flex-1 text-xs text-surface-500 dark:text-surface-400">Aguardando o cliente</span>
-              <PostPublishActions v-else :post="post" @publish="openPublish" />
-              <button
-                v-if="isMyPost(post) && !isFinal(post) && !isLocked(post)"
-                @click="handleDelete(post.id)"
-                class="p-2 text-surface-500 dark:text-surface-400 hover:text-red-600 dark:hover:text-red-400 rounded-lg hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors"
-                title="Excluir post"
-                aria-label="Excluir post"
-              >
-                <Trash2 class="w-4 h-4" />
-              </button>
-            </template>
-          </PostCard>
-        </div>
+        <ul v-else class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-x-4 gap-y-8">
+          <li v-for="post in visiblePosts" :key="post.id">
+          <PostTile :post="post" :href="postHref(post)" @open="openPostPage" />
+        </li>
+        </ul>
       </template>
     </section>
 
@@ -121,21 +95,22 @@
         @deactivate="handleDeactivate"
       />
     </section>
+    </PostRouteView>
   </DashboardShell>
 
-  <PublishDialog v-model:post="publishTarget" :initial-mode="publishMode" />
 
   <!-- Modals -->
   <CreatePostModal />
   <EditPostModal />
-  <PostDetailModal />
   <MediaDetailModal />
 </template>
 
 <script setup lang="ts">
 import { useDialog } from '@/composables/useDialog'
 import { ref, computed, watch, onMounted } from 'vue'
-import PostCard from '@/components/PostCard.vue'
+import PostTile from '@/components/post/PostTile.vue'
+import PostRouteView from '@/components/post/PostRouteView.vue'
+import { useOpenPost } from '@/composables/useOpenPost'
 import DashboardShell from '@/components/DashboardShell.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import AgencyLinkForm from '@/components/AgencyLinkForm.vue'
@@ -143,27 +118,22 @@ import AccountSettings from '@/components/AccountSettings.vue'
 import LinkedAgencyOverview from '@/components/LinkedAgencyOverview.vue'
 import CreatePostModal from '@/components/CreatePostModal.vue'
 import EditPostModal from '@/components/EditPostModal.vue'
-import PostDetailModal from '@/components/PostDetailModal.vue'
 import { useAuth } from '@/composables/useAuth'
 import { useDashboardSection } from '@/composables/useDashboardSection'
 import { usePosts } from '@/composables/usePosts'
 import { useAutoRefresh } from '@/composables/useAutoRefresh'
 import { usePublishingRefresh } from '@/composables/usePublishingRefresh'
-import { usePostDuplication } from '@/composables/usePostDuplication'
 import { useAgencyMembers } from '@/composables/useAgencyMembers'
 import { useModals } from '@/composables/useModals'
 import { meApi } from '@/api/me'
 import { useToast } from '@/composables/useToast'
 import type { PostItem, PostStatus } from '@/types/api'
-import { FileText, User, Plus, Trash2, Copy, Image, Menu } from '@lucide/vue'
+import { FileText, User, Plus, Image, Menu } from '@lucide/vue'
 import MediaLibraryGrid from '@/components/MediaLibraryGrid.vue'
 import MediaDetailModal from '@/components/MediaDetailModal.vue'
 import { useMedia } from '@/composables/useMedia'
 import PostStatusSummary from '@/components/PostStatusSummary.vue'
-import PostPublishActions from '@/components/PostPublishActions.vue'
-import PublishDialog from '@/components/PublishDialog.vue'
 import { countByStatus } from '@/utils/postStatus'
-import { formatIssue } from '@/utils/postFormat'
 
 const { confirmDialog } = useDialog()
 const currentSection = useDashboardSection(['posts', 'medias', 'account'] as const, 'posts')
@@ -175,21 +145,21 @@ const navItems = [
 ]
 
 const { currentUser, logout, fetchProfile } = useAuth()
-const { posts, fetchPosts, refreshPostsSilently, updateStatus, deletePost } = usePosts()
+const { posts, fetchPosts, refreshPostsSilently } = usePosts()
+const { postHref, openPostPage } = useOpenPost(posts)
 const { medias, fetchMedias } = useMedia()
 
 // Biblioteca de mídias da agência (só consulta): carrega ao abrir a seção,
 // inclusive quando a página é recarregada já nela (?aba=medias)
 useAutoRefresh(() => refreshPostsSilently())
 usePublishingRefresh(posts, () => refreshPostsSilently())
-const { duplicateAsDraft } = usePostDuplication()
 const { linkedAgency, fetchMyAgency, linkWithToken, selfUnlink } = useAgencyMembers()
 watch(
   () => currentSection.value === 'medias' && !!linkedAgency.value,
   (shouldLoad) => { if (shouldLoad) fetchMedias().catch(() => {}) },
   { immediate: true }
 )
-const { openCreatePostModal, openPostDetailModal, openMediaDetailModal } = useModals()
+const { openCreatePostModal, openMediaDetailModal } = useModals()
 const { showToast } = useToast()
 
 const profileName = ref('')
@@ -210,32 +180,6 @@ onMounted(async () => {
     profileEmail.value = currentUser.value.email
   }
 })
-
-async function sendToReview(post: PostItem) {
-  if (post.medias.length === 0) {
-    showToast('O post precisa de pelo menos 1 mídia anexada para entrar em revisão!', 'error')
-    return
-  }
-  const issue = formatIssue(post.format, post.medias.map(pm => pm.media.media_type))
-  if (issue) {
-    showToast(issue, 'error')
-    return
-  }
-  await updateStatus(post.id, 'review', post.version)
-}
-
-// Post aberto no diálogo de publicar e o modo escolhido no card
-const publishTarget = ref<PostItem | null>(null)
-const publishMode = ref<'now' | 'schedule'>('now')
-function openPublish(post: PostItem, mode: 'now' | 'schedule') {
-  publishMode.value = mode
-  publishTarget.value = post
-}
-
-async function handleDelete(postId: string) {
-  if (!(await confirmDialog({ title: 'Excluir post', message: 'Deseja realmente excluir este post?', confirmLabel: 'Excluir', danger: true }))) return
-  await deletePost(postId)
-}
 
 async function handleLinkByToken() {
   if (!tokenInput.value.trim()) return
@@ -281,15 +225,6 @@ async function handleDeactivate() {
 
 function isMyPost(post: PostItem): boolean {
   return !!currentUser.value && post.writer_id === currentUser.value.id
-}
-
-function isFinal(post: PostItem): boolean {
-  return post.status === 'denied' || post.status === 'published'
-}
-
-// Agendado e Publicando estão travados
-function isLocked(post: PostItem): boolean {
-  return post.status === 'scheduled' || post.status === 'publishing'
 }
 
 // Mini dashboard: contagem dos posts de autoria do redator e filtros da lista

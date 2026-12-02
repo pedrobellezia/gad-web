@@ -6,13 +6,11 @@ const editPostModalOpen = ref(false)
 const approvalModalOpen = ref(false)
 const changePasswordModalOpen = ref(false)
 const restoreAccountModalOpen = ref(false)
-const postDetailModalOpen = ref(false)
 const uploadMediaModalOpen = ref(false)
 const mediaDetailModalOpen = ref(false)
 const reportModalOpen = ref(false)
 
 const selectedPostForEdit = ref<PostItem | null>(null)
-const selectedPostForDetail = ref<PostItem | null>(null)
 const selectedPostForApproval = ref<PostItem | null>(null)
 const selectedMediaForEdit = ref<MediaItem | null>(null)
 const selectedMediaForDetail = ref<MediaItem | null>(null)
@@ -56,15 +54,6 @@ export function useModals() {
   function closeApprovalModal() {
     selectedPostForApproval.value = null
     approvalModalOpen.value = false
-  }
-
-  function openPostDetailModal(post: PostItem) {
-    selectedPostForDetail.value = post
-    postDetailModalOpen.value = true
-  }
-  function closePostDetailModal() {
-    selectedPostForDetail.value = null
-    postDetailModalOpen.value = false
   }
 
   function openUploadMediaModal() {
@@ -111,12 +100,10 @@ export function useModals() {
     approvalModalOpen,
     changePasswordModalOpen,
     restoreAccountModalOpen,
-    postDetailModalOpen,
     uploadMediaModalOpen,
     mediaDetailModalOpen,
     reportModalOpen,
     selectedPostForEdit,
-    selectedPostForDetail,
     selectedPostForApproval,
     selectedMediaForEdit,
     selectedMediaForDetail,
@@ -127,8 +114,6 @@ export function useModals() {
     closeEditPostModal,
     openApprovalModal,
     closeApprovalModal,
-    openPostDetailModal,
-    closePostDetailModal,
     openUploadMediaModal,
     closeUploadMediaModal,
     openMediaDetailModal,

@@ -199,22 +199,6 @@
         </section>
       </div>
 
-      <!-- Mais posts do mesmo cliente, como "produtos relacionados" -->
-      <section v-if="related.length > 0" class="mt-16">
-        <h2 class="font-display text-xl font-bold text-surface-900 dark:text-surface-50 mb-5">Outros posts de {{ openPost.client }}</h2>
-        <ul class="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <li v-for="post in related" :key="post.id">
-            <a :href="`?post=${post.id}`" class="group block" @click.prevent="open(post.id)">
-              <div class="aspect-square rounded-lg overflow-hidden border border-surface-200 dark:border-surface-800 text-[14px]">
-                <MockPostArt :brand="post.client" :headline="post.slides[0].headline" :tone="post.slides[0].tone" :slides="post.slides.length" />
-              </div>
-              <p class="mt-2 text-sm font-semibold text-surface-900 dark:text-surface-50 line-clamp-2 group-hover:underline underline-offset-2">{{ post.title }}</p>
-              <p :class="['text-xs font-semibold', statusLine(post).cls]">{{ statusLine(post).text }}</p>
-            </a>
-          </li>
-        </ul>
-      </section>
-
       <!-- Celular: ações do cliente fixas embaixo, como "Comprar agora" -->
       <div
         v-if="role === 'client' && openPost.status === 'review'"
@@ -435,11 +419,6 @@ const activeSlide = ref(0)
 const openPost = computed(() => {
   const id = route.query.post
   return typeof id === 'string' ? posts.find(p => p.id === id) ?? null : null
-})
-const related = computed(() => {
-  const current = openPost.value
-  if (!current) return []
-  return visibleByRole.value.filter(p => p.client === current.client && p.id !== current.id).slice(0, 4)
 })
 
 function open(id: string) {
