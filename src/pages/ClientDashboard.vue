@@ -32,7 +32,7 @@
         </p>
       </div>
 
-      <ul v-else class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-x-4 gap-y-8">
+      <ul v-else class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
         <li v-for="post in pendingReviewPosts" :key="post.id">
           <PostTile :post="post" :href="postHref(post)" @open="openPostPage" />
         </li>
@@ -42,7 +42,7 @@
       <div v-if="changesRequestedPosts.length > 0" class="mt-14 pt-10 border-t border-surface-200 dark:border-surface-800">
         <h2 class="font-display text-lg font-bold text-surface-900 dark:text-surface-50">Esperando ajustes</h2>
         <p class="mt-1 mb-6 text-sm text-surface-600 dark:text-surface-400">Você pediu alteração nestes posts. Quando a equipe reenviar, eles voltam para cima para você aprovar.</p>
-        <ul class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-x-4 gap-y-8">
+        <ul class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
           <li v-for="post in changesRequestedPosts" :key="post.id">
             <PostTile :post="post" :href="postHref(post)" @open="openPostPage" />
           </li>
@@ -58,7 +58,7 @@
         Nenhum post no histórico ainda.
       </p>
 
-      <ul v-else class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-x-4 gap-y-8">
+      <ul v-else class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
         <li v-for="post in historyPosts" :key="post.id">
           <PostTile :post="post" :href="postHref(post)" @open="openPostPage" />
         </li>

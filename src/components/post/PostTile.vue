@@ -2,10 +2,10 @@
   <!-- Card simples de post, como um produto numa vitrine: abre a página do post -->
   <a
     :href="href"
-    class="group block rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600"
+    class="group flex flex-col h-full rounded-xl border border-surface-200 dark:border-surface-800 bg-white dark:bg-surface-800/40 overflow-hidden hover:border-surface-300 dark:hover:border-surface-700 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600"
     @click="onClick"
   >
-    <div class="relative aspect-square rounded-lg overflow-hidden border border-surface-200 dark:border-surface-800 bg-surface-200/70 dark:bg-surface-900">
+    <div class="relative aspect-square overflow-hidden border-b border-surface-200 dark:border-surface-800 bg-surface-200/70 dark:bg-surface-900">
       <MediaImage v-if="cover" :media-id="cover.id" :alt="cover.alias" :video="cover.media_type === 'video'" />
       <div v-else class="w-full h-full flex flex-col items-center justify-center text-surface-400 dark:text-surface-500 text-sm">
         <ImageOff class="w-8 h-8 mb-1" />Sem mídia
@@ -19,7 +19,7 @@
       </span>
     </div>
 
-    <div class="mt-3 space-y-0.5">
+    <div class="flex-1 p-3.5 space-y-0.5">
       <h3 class="text-[15px] font-semibold leading-snug text-surface-900 dark:text-surface-50 line-clamp-2 group-hover:underline underline-offset-2">{{ post.title }}</h3>
       <p v-if="personLine" class="text-sm text-surface-600 dark:text-surface-400 truncate">{{ personLine }}</p>
       <p :class="['text-sm font-semibold', status.colorClass]">{{ status.text }}</p>
