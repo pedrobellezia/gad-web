@@ -1,115 +1,111 @@
 <template>
-  <div class="min-h-full flex-1 bg-gradient-to-br from-brand-50/80 via-surface-100 to-surface-200/60 dark:from-brand-950/50 dark:via-surface-900 dark:to-surface-950 flex items-center justify-center p-6 antialiased transition-colors duration-200">
-    <div class="w-full max-w-md bg-surface-50 dark:bg-surface-800/90 rounded-2xl shadow-xl dark:shadow-card-dark p-8 fade-in border border-surface-200 dark:border-surface-700/80 backdrop-blur-sm">
-      <div class="flex items-center justify-between mb-6">
-        <router-link to="/" class="flex items-center gap-1.5 text-sm text-surface-600 dark:text-surface-400 hover:text-brand-600 dark:hover:text-brand-300 transition">
-          <ArrowLeft class="w-4 h-4" /> Voltar
-        </router-link>
-        <img src="/favicon.png" alt="GAD" class="h-8 w-8 object-contain" />
-      </div>
-
-      <h2 class="text-2xl font-bold text-surface-900 dark:text-surface-50 mb-1">Criar Nova Conta</h2>
-      <p class="text-sm text-surface-600 dark:text-surface-400 mb-6">Preencha os dados abaixo para se cadastrar</p>
-
-      <form @submit.prevent="handleRegister">
-        <label for="reg-role" class="block text-sm font-medium text-surface-700 dark:text-surface-200 mb-1">
-          Tipo de perfil <span class="text-danger">*</span>
-        </label>
-        <select
-          v-model="role"
-          id="reg-role"
-          required
-          class="w-full px-4 py-2.5 rounded-lg border border-surface-300 dark:border-surface-600 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-200 dark:focus:ring-brand-500/25 outline-none mb-4 text-sm bg-surface-50 dark:bg-surface-900 text-surface-800 dark:text-surface-100 transition-colors"
-        >
-          <option value="" class="bg-surface-50 dark:bg-surface-900 text-surface-500 dark:text-surface-400">Selecione o perfil...</option>
-          <option value="agency" class="bg-surface-50 dark:bg-surface-900 text-surface-800 dark:text-surface-100">Agência</option>
-          <option value="client" class="bg-surface-50 dark:bg-surface-900 text-surface-800 dark:text-surface-100">Cliente</option>
-          <option value="writer" class="bg-surface-50 dark:bg-surface-900 text-surface-800 dark:text-surface-100">Redator</option>
-          <option value="designer" class="bg-surface-50 dark:bg-surface-900 text-surface-800 dark:text-surface-100">Designer</option>
-        </select>
-
-        <div v-if="role === 'agency'" id="cnpj-field">
-          <label for="reg-cnpj" class="block text-sm font-medium text-surface-700 dark:text-surface-200 mb-1">
-            CNPJ da Agência <span class="text-danger">*</span>
+  <AuthLayout title="Criar conta" subtitle="Escolha como você vai usar o GAD e preencha seus dados.">
+    <form class="space-y-5" @submit.prevent="handleRegister">
+      <fieldset>
+        <legend :class="fieldLabelClass">Você é</legend>
+        <div class="grid grid-cols-2 gap-2.5">
+          <label
+            v-for="opt in roleOptions"
+            :key="opt.value"
+            :class="[
+              'relative cursor-pointer rounded-lg border px-3.5 py-3 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-600',
+              role === opt.value
+                ? 'border-brand-600 dark:border-brand-400 bg-brand-50 dark:bg-brand-500/10'
+                : 'border-surface-300 dark:border-surface-700 hover:border-surface-400 dark:hover:border-surface-500'
+            ]"
+          >
+            <input v-model="role" type="radio" name="role" :value="opt.value" required class="sr-only" />
+            <span :class="['block text-sm font-semibold', role === opt.value ? 'text-brand-700 dark:text-brand-200' : 'text-surface-900 dark:text-surface-50']">{{ opt.label }}</span>
+            <span class="block mt-0.5 text-xs leading-snug text-surface-600 dark:text-surface-400">{{ opt.hint }}</span>
           </label>
-          <input
-            v-model="cnpj"
-            id="reg-cnpj"
-            type="text"
-            required
-            class="w-full px-4 py-2.5 rounded-lg border border-surface-300 dark:border-surface-600 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-200 dark:focus:ring-brand-500/25 outline-none mb-4 text-sm bg-surface-50 dark:bg-surface-900 text-surface-800 dark:text-surface-100 placeholder:text-surface-400 dark:placeholder:text-surface-500 transition-colors"
-            placeholder="00.000.000/0000-00 ou 14 dígitos"
-          />
         </div>
+        <p v-if="role && role !== 'agency'" class="mt-2.5 text-xs leading-relaxed text-surface-600 dark:text-surface-400">
+          Depois do cadastro, você entra no painel e usa o token que a sua agência passou para se vincular a ela.
+        </p>
+      </fieldset>
 
-        <label for="reg-name" class="block text-sm font-medium text-surface-700 dark:text-surface-200 mb-1">
-          {{ role === 'agency' ? 'Razão Social / Nome da Agência' : role === 'client' ? 'Nome da Empresa / Cliente' : 'Nome completo' }}
-        </label>
+      <div>
+        <label for="reg-name" :class="fieldLabelClass">{{ nameLabel }}</label>
         <input
           v-model="name"
           id="reg-name"
           type="text"
+          :autocomplete="role === 'agency' || role === 'client' ? 'organization' : 'name'"
           required
-          class="w-full px-4 py-2.5 rounded-lg border border-surface-300 dark:border-surface-600 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-200 dark:focus:ring-brand-500/25 outline-none mb-4 text-sm bg-surface-50 dark:bg-surface-900 text-surface-800 dark:text-surface-100 placeholder:text-surface-400 dark:placeholder:text-surface-500 transition-colors"
-          :placeholder="role === 'agency' ? 'Ex: Agência Criativa Ltda' : 'Seu nome completo'"
+          :class="fieldInputClass"
+          :placeholder="role === 'agency' ? 'Ex: Agência Criativa Ltda' : role === 'client' ? 'Ex: Café Aurora' : 'Seu nome completo'"
         />
+      </div>
 
-        <label for="reg-email" class="block text-sm font-medium text-surface-700 dark:text-surface-200 mb-1">E-mail</label>
+      <div v-if="role === 'agency'">
+        <label for="reg-cnpj" :class="fieldLabelClass">CNPJ da agência</label>
+        <input
+          v-model="cnpj"
+          id="reg-cnpj"
+          type="text"
+          inputmode="numeric"
+          required
+          :class="fieldInputClass"
+          placeholder="00.000.000/0000-00"
+        />
+      </div>
+
+      <div>
+        <label for="reg-email" :class="fieldLabelClass">E-mail</label>
         <input
           v-model="email"
           id="reg-email"
           type="email"
+          autocomplete="email"
           required
-          class="w-full px-4 py-2.5 rounded-lg border border-surface-300 dark:border-surface-600 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-200 dark:focus:ring-brand-500/25 outline-none mb-4 text-sm bg-surface-50 dark:bg-surface-900 text-surface-800 dark:text-surface-100 placeholder:text-surface-400 dark:placeholder:text-surface-500 transition-colors"
+          :class="fieldInputClass"
           placeholder="seu@email.com"
         />
+      </div>
 
-        <label for="reg-pass" class="block text-sm font-medium text-surface-700 dark:text-surface-200 mb-1">Senha</label>
+      <div>
+        <label for="reg-pass" :class="fieldLabelClass">Senha</label>
+        <PasswordInput id="reg-pass" v-model="password" autocomplete="new-password" :minlength="8" describedby="reg-pass-hint" />
+        <p id="reg-pass-hint" class="mt-1.5 text-xs text-surface-500 dark:text-surface-400">Pelo menos 8 caracteres.</p>
+      </div>
+
+      <div class="flex items-start gap-2.5">
         <input
-          v-model="password"
-          id="reg-pass"
-          type="password"
+          v-model="termsAccepted"
+          id="reg-terms"
+          type="checkbox"
           required
-          class="w-full px-4 py-2.5 rounded-lg border border-surface-300 dark:border-surface-600 focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-200 dark:focus:ring-brand-500/25 outline-none mb-4 text-sm bg-surface-50 dark:bg-surface-900 text-surface-800 dark:text-surface-100 placeholder:text-surface-400 dark:placeholder:text-surface-500 transition-colors"
-          placeholder="Mínimo 8 caracteres"
+          class="mt-0.5 h-4 w-4 rounded border-surface-300 dark:border-surface-600 bg-white dark:bg-surface-800 text-brand-600 focus:ring-brand-500 cursor-pointer shrink-0"
         />
+        <label for="reg-terms" class="text-sm text-surface-600 dark:text-surface-300 leading-relaxed cursor-pointer select-none">
+          Li e concordo com os
+          <router-link to="/terms" target="_blank" class="font-semibold text-brand-700 dark:text-brand-300 underline underline-offset-2">Termos de Uso</router-link>
+          e com a
+          <router-link to="/privacy" target="_blank" class="font-semibold text-brand-700 dark:text-brand-300 underline underline-offset-2">Política de Privacidade</router-link>.
+        </label>
+      </div>
 
-        <div class="flex items-start gap-2.5 mb-6">
-          <input
-            v-model="termsAccepted"
-            id="reg-terms"
-            type="checkbox"
-            required
-            class="mt-0.5 h-4 w-4 rounded border-surface-300 dark:border-surface-600 bg-surface-50 dark:bg-surface-900 text-brand-600 focus:ring-brand-500 cursor-pointer shrink-0"
-          />
-          <label for="reg-terms" class="text-xs text-surface-600 dark:text-surface-300 leading-relaxed cursor-pointer select-none">
-            Li e concordo com os
-            <router-link to="/terms" target="_blank" class="text-brand-600 dark:text-brand-400 hover:underline font-semibold">Termos de Uso</router-link>
-            e com a
-            <router-link to="/privacy" target="_blank" class="text-brand-600 dark:text-brand-400 hover:underline font-semibold">Política de Privacidade</router-link>.
-          </label>
-        </div>
+      <button type="submit" :disabled="isLoading" :class="[submitButtonClass, 'mt-2']">
+        {{ isLoading ? 'Criando conta...' : 'Criar conta' }}
+      </button>
+    </form>
 
-        <button type="submit" :disabled="isLoading" class="w-full btn-primary py-3 rounded-lg font-semibold disabled:opacity-50">
-          {{ isLoading ? 'Cadastrando...' : 'Cadastrar Minha Conta' }}
-        </button>
-      </form>
-
-      <p class="text-center text-sm text-surface-600 dark:text-surface-400 mt-6">
-        Já possui conta?
-        <router-link to="/login" class="text-brand-600 dark:text-brand-400 hover:underline font-medium">Entrar</router-link>
-      </p>
-    </div>
-  </div>
+    <p class="mt-8 text-sm text-surface-600 dark:text-surface-300">
+      Já tem conta?
+      <router-link to="/login" class="font-semibold text-brand-700 dark:text-brand-300 underline underline-offset-2 decoration-brand-300 dark:decoration-brand-500/60 hover:decoration-current">Entrar</router-link>
+    </p>
+  </AuthLayout>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuth } from '@/composables/useAuth'
 import { useToast } from '@/composables/useToast'
 import type { RegisterPayload } from '@/api/auth'
-import { ArrowLeft } from '@lucide/vue'
+import AuthLayout from '@/components/auth/AuthLayout.vue'
+import PasswordInput from '@/components/auth/PasswordInput.vue'
+import { fieldInputClass, fieldLabelClass, submitButtonClass } from '@/components/auth/fieldClass'
 
 const router = useRouter()
 const { register, isLoading } = useAuth()
@@ -121,6 +117,19 @@ const role = ref<'agency' | 'client' | 'writer' | 'designer' | ''>('')
 const cnpj = ref('')
 const password = ref('')
 const termsAccepted = ref(false)
+
+const roleOptions = [
+  { value: 'agency', label: 'Agência', hint: 'Gera os tokens que conectam equipe e clientes.' },
+  { value: 'client', label: 'Cliente', hint: 'Aprova os posts da sua marca.' },
+  { value: 'writer', label: 'Redator', hint: 'Monta os posts e publica no Instagram.' },
+  { value: 'designer', label: 'Designer', hint: 'Sobe artes e vídeos na biblioteca.' }
+] as const
+
+const nameLabel = computed(() => {
+  if (role.value === 'agency') return 'Nome da agência'
+  if (role.value === 'client') return 'Nome da empresa'
+  return 'Nome completo'
+})
 
 async function handleRegister() {
   if (!termsAccepted.value) {
