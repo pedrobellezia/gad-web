@@ -280,7 +280,23 @@ const posts: MockPost[] = [
     slides: [{ headline: 'Novo blend de outono', tone: 'amber' }, { headline: 'Notas de caramelo', tone: 'rose' }, { headline: 'Torra média', tone: 'amber' }, { headline: 'Nas lojas quinta', tone: 'lime' }],
     caption: 'Chegou o blend de outono: notas de caramelo e castanha, torra média.\n\nDisponível em todas as lojas a partir de quinta. Conta pra gente qual vai ser o seu primeiro café da estação.',
     comments: [{ author: 'Bia Souza', text: 'Troquei "sexta" por "quinta" como você pediu.', when: 'hoje, 11:40' }],
-    history: [{ text: 'Bia Souza enviou para revisão', when: 'hoje, 11:41' }, { text: 'Rafa Lima subiu 4 artes', when: 'ontem, 17:02' }, { text: 'Bia Souza criou o post', when: 'ontem, 15:20' }]
+    history: [
+      { text: 'Bia Souza enviou para revisão', when: 'hoje, 11:41' },
+      { text: 'Bia Souza editou a legenda', when: 'hoje, 11:38' },
+      { text: 'Bia Souza trocou a capa do carrossel', when: 'hoje, 11:30' },
+      { text: 'Café Aurora solicitou alterações', when: 'hoje, 09:05' },
+      { text: 'Bia Souza enviou para revisão', when: 'ontem, 18:12' },
+      { text: 'Bia Souza reordenou as mídias do carrossel', when: 'ontem, 18:05' },
+      { text: 'Rafa Lima subiu 1 arte nova', when: 'ontem, 17:50' },
+      { text: 'Rafa Lima removeu 1 arte', when: 'ontem, 17:48' },
+      { text: 'Café Aurora solicitou alterações', when: 'ontem, 14:20' },
+      { text: 'Bia Souza enviou para revisão', when: 'seg, 19:00' },
+      { text: 'Bia Souza editou o título', when: 'seg, 18:55' },
+      { text: 'Rafa Lima subiu 4 artes', when: 'seg, 17:02' },
+      { text: 'Agência GAD adicionou Café Aurora como cliente', when: 'seg, 15:25' },
+      { text: 'Agência GAD atribuiu Bia Souza como redatora', when: 'seg, 15:22' },
+      { text: 'Bia Souza criou o post', when: 'seg, 15:20' }
+    ]
   },
   {
     id: 'p2', title: 'Bastidores da torra', client: 'Café Aurora', writer: 'Bia Souza', status: 'changes_requested', format: 'reels', createdAt: 8,
@@ -300,13 +316,25 @@ const posts: MockPost[] = [
     id: 'p4', title: 'Aula experimental grátis', client: 'Studio Pilates Ritmo', writer: 'Léo Martins', status: 'approved', format: 'feed', createdAt: 6,
     slides: [{ headline: 'Primeira aula grátis', tone: 'sky' }, { headline: 'Turmas de manhã', tone: 'sky' }],
     caption: 'Nunca fez pilates? A primeira aula é por nossa conta. Agende pelo link da bio.',
-    comments: [],
+    comments: [
+      { author: 'Léo Martins', text: 'Primeira versão pronta. Usei as fotos da sala nova que a Rafa mandou.', when: 'sex, 10:02' },
+      { author: 'Agência GAD', text: 'Léo, coloca o horário das turmas na segunda arte, o cliente pediu isso na reunião.', when: 'sex, 10:30' },
+      { author: 'Léo Martins', text: 'Feito. Ficou meio apertado, a Rafa pode dar uma olhada?', when: 'sex, 11:15' },
+      { author: 'Rafa Lima', text: 'Reorganizei a segunda arte: horários em duas colunas, fonte maior. Subi a nova versão.', when: 'sex, 14:40' },
+      { author: 'Studio Pilates Ritmo', text: 'Gostei! Só uma dúvida: dá para trocar "grátis" por "por nossa conta" no título da arte também?', when: 'sex, 16:05' },
+      { author: 'Léo Martins', text: 'Dá sim, mas "grátis" chama mais atenção no feed. Sugiro manter na arte e usar "por nossa conta" na legenda, como está.', when: 'sex, 16:20' },
+      { author: 'Studio Pilates Ritmo', text: 'Faz sentido, pode manter.', when: 'sex, 16:48' },
+      { author: 'Agência GAD', text: 'Ótimo. Léo, confere se o link da bio já está apontando para a página de agendamento.', when: 'sáb, 09:10' },
+      { author: 'Léo Martins', text: 'Conferi, está certo. Testei pelo celular e abriu o formulário.', when: 'sáb, 09:45' },
+      { author: 'Studio Pilates Ritmo', text: 'Aprovado! Podem publicar na segunda de manhã, por favor.', when: 'seg, 16:44' },
+      { author: 'Agência GAD', text: 'Combinado, vamos agendar para segunda às 8h.', when: 'seg, 17:00' }
+    ],
     history: [{ text: 'Studio Pilates Ritmo aprovou', when: 'seg, 16:44' }]
   },
   {
     id: 'p5', title: 'Coleção de óculos de sol', client: 'Ótica Lume', writer: 'Bia Souza', status: 'draft', format: 'feed', createdAt: 5,
     slides: [{ headline: 'Verão chegou', tone: 'sky' }, { headline: 'Lentes polarizadas', tone: 'amber' }, { headline: '10x sem juros', tone: 'lime' }],
-    caption: 'Rascunho: falta fechar o preço com o cliente.',
+    caption: 'O verão chegou e a Ótica Lume preparou uma coleção inteira pensada para os dias de sol forte, de praia, de estrada e de cidade. São mais de 40 modelos novos, do clássico aviador ao redondo de acetato, passando pelos esportivos com encaixe firme para quem corre ou pedala.\n\nTodos os modelos da coleção têm lentes polarizadas, que cortam o reflexo da água, do asfalto e dos vidros dos carros. Na prática, isso significa menos esforço para enxergar, menos dor de cabeça no fim do dia e cores mais nítidas. E todas bloqueiam 100% dos raios UVA e UVB, com certificado de proteção entregue junto com o óculos.\n\nUsa óculos de grau? Também dá: a gente monta qualquer modelo da coleção com as suas lentes, polarizadas ou fotossensíveis, em até 7 dias úteis. É só trazer a receita (vale receita de até 1 ano) ou agendar o exame de vista gratuito com a nossa optometrista, de segunda a sábado.\n\nCondições da coleção de verão:\n- 10x sem juros no cartão em qualquer modelo\n- 15% de desconto no Pix\n- Estojo rígido e flanela de microfibra de presente\n- Ajuste e limpeza grátis para sempre, em qualquer loja\n\nAs peças estão nas três lojas (Centro, Shopping Norte e Av. Beira-Mar) e no site, com entrega em até 2 dias para a cidade toda. Corre que alguns modelos vieram em quantidade pequena e costumam acabar nas primeiras semanas.\n\nMarca aqui embaixo quem vai precisar de um óculos novo para as férias.\n\n#oticalume #oculosdesol #verao #polarizado #colecaoverao',
     comments: [],
     history: [{ text: 'Bia Souza criou o post', when: 'seg, 09:00' }]
   },
