@@ -56,7 +56,7 @@
 
     <!-- Abas embaixo (celular e tablet) -->
     <nav
-      class="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-surface-200 dark:border-surface-800 bg-surface-50/95 dark:bg-surface-900/95 pb-[env(safe-area-inset-bottom)]"
+      class="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-surface-200 dark:border-surface-800 bg-surface-50 dark:bg-surface-900 pb-[env(safe-area-inset-bottom)]"
       aria-label="Seções do painel"
     >
       <div class="grid" :style="{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }">

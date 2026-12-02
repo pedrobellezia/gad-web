@@ -10,10 +10,10 @@
     </nav>
 
     <div class="grid lg:grid-cols-12 gap-8 lg:gap-10">
-      <PostGallery class="lg:col-span-7" :medias="post.medias" :format="post.format" :cover-media="post.cover_media" />
+      <PostGallery class="lg:col-span-7 min-w-0" :medias="post.medias" :format="post.format" :cover-media="post.cover_media" />
 
       <!-- Caixa de decisão, como a caixa de compra de uma loja -->
-      <aside class="lg:col-span-5">
+      <aside class="lg:col-span-5 min-w-0">
         <div class="lg:sticky lg:top-6 rounded-xl border border-surface-200 dark:border-surface-800 p-5 sm:p-6">
           <p :class="['text-sm font-semibold', status.colorClass]">{{ status.text }}</p>
           <h1 class="mt-2 font-display text-2xl sm:text-3xl font-bold tracking-tight leading-tight text-surface-900 dark:text-surface-50 break-words">{{ post.title }}</h1>
