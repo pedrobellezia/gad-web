@@ -8,7 +8,6 @@ import Privacy from '@/pages/Privacy.vue'
 import DataDeletion from '@/pages/DataDeletion.vue'
 import InstagramCallback from '@/pages/InstagramCallback.vue'
 import NotFound from '@/pages/NotFound.vue'
-import Teste2 from '@/pages/Teste2.vue'
 import AgencyDashboard from '@/pages/AgencyDashboard.vue'
 import ClientDashboard from '@/pages/ClientDashboard.vue'
 import WriterDashboard from '@/pages/WriterDashboard.vue'
@@ -22,8 +21,6 @@ const routes: Array<RouteRecordRaw> = [
   { path: '/terms', name: 'Terms', component: Terms },
   { path: '/privacy', name: 'Privacy', component: Privacy },
   { path: '/data-deletion', name: 'DataDeletion', component: DataDeletion },
-  // Protótipo do layout de posts em vitrine (dados fictícios)
-  { path: '/teste2', name: 'Teste2', component: Teste2 },
   {
     path: '/integrations/instagram/callback',
     name: 'InstagramCallback',
