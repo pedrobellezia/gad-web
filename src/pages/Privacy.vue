@@ -4,7 +4,7 @@
     subtitle="Como o GAD coleta, usa, guarda e protege os seus dados, incluindo os dados recebidos quando você conecta uma conta do Instagram."
     :sections="sections"
   >
-    <LegalSection id="quem-somos" :number="1" title="Quem somos" :icon="Building">
+    <LegalSection id="quem-somos" :number="1" title="Quem somos">
       <p>
         O <strong>{{ company.productName }}</strong> ("GAD", "nós"), disponível em <strong>{{ company.domain }}</strong>, é uma plataforma para agências digitais organizarem a criação, a revisão, a aprovação e a publicação de conteúdo com seus clientes, redatores e designers.
       </p>
@@ -13,8 +13,8 @@
       </p>
     </LegalSection>
 
-    <LegalSection id="dados-coletados" :number="2" title="Dados que coletamos" :icon="Database">
-      <div class="grid sm:grid-cols-2 gap-3">
+    <LegalSection id="dados-coletados" :number="2" title="Dados que coletamos">
+      <div class="grid sm:grid-cols-2 gap-x-8 gap-y-6">
         <LegalCallout v-for="item in collected" :key="item.title" :title="item.title">
           <p><strong>Dados:</strong> {{ item.data }}</p>
           <p><strong>Para quê:</strong> {{ item.purpose }}</p>
@@ -23,7 +23,7 @@
       </div>
     </LegalSection>
 
-    <LegalSection id="instagram" :number="3" title="Dados do Instagram" :icon="Camera">
+    <LegalSection id="instagram" :number="3" title="Dados do Instagram">
       <p>
         Quando uma conta profissional do Instagram é conectada ao GAD, por meio do login oficial do Instagram (Meta), recebemos <strong>apenas</strong> o que você autoriza na tela de permissões:
       </p>
@@ -48,7 +48,7 @@
       </p>
     </LegalSection>
 
-    <LegalSection id="compartilhamento" :number="4" title="Com quem compartilhamos" :icon="Share2">
+    <LegalSection id="compartilhamento" :number="4" title="Com quem compartilhamos">
       <p>O GAD <strong>não vende nem aluga</strong> dados pessoais. O compartilhamento acontece só no necessário:</p>
       <ul>
         <li><strong>Dentro da agência:</strong> membros vinculados à mesma agência veem o <strong>nome e a foto</strong> uns dos outros. O seu e-mail só é visível para você;</li>
@@ -58,7 +58,7 @@
       </ul>
     </LegalSection>
 
-    <LegalSection id="retencao" :number="5" title="Retenção e exclusão" :icon="Clock">
+    <LegalSection id="retencao" :number="5" title="Retenção e exclusão">
       <ul>
         <li><strong>Conta ativa:</strong> os dados ficam guardados enquanto a conta existir;</li>
         <li><strong>Conta desativada:</strong> pode ser restaurada por <strong>30 dias</strong>. Depois disso, os dados cadastrais são excluídos definitivamente;</li>
@@ -69,7 +69,7 @@
       <p>O passo a passo para pedir a exclusão está em <router-link to="/data-deletion">Exclusão de dados</router-link>.</p>
     </LegalSection>
 
-    <LegalSection id="seguranca" :number="6" title="Segurança" :icon="Lock">
+    <LegalSection id="seguranca" :number="6" title="Segurança">
       <ul>
         <li>Toda a comunicação com a plataforma usa conexão criptografada (HTTPS);</li>
         <li>As senhas são guardadas com hash criptográfico e ninguém, nem os administradores, consegue lê-las;</li>
@@ -78,13 +78,13 @@
       </ul>
     </LegalSection>
 
-    <LegalSection id="armazenamento-local" :number="7" title="Cookies e armazenamento local" :icon="Cookie">
+    <LegalSection id="armazenamento-local" :number="7" title="Cookies e armazenamento local">
       <p>
         Usamos o armazenamento local do navegador (<code>localStorage</code>) só para manter a sua sessão. A aba aberta no painel fica registrada no endereço da página. <strong>Não usamos cookies de rastreamento nem de publicidade.</strong>
       </p>
     </LegalSection>
 
-    <LegalSection id="direitos" :number="8" title="Seus direitos" :icon="UserCheck">
+    <LegalSection id="direitos" :number="8" title="Seus direitos">
       <p>Pelo art. 18 da LGPD, você pode pedir a qualquer momento:</p>
       <ul>
         <li>confirmação de que tratamos seus dados e acesso a eles;</li>
@@ -95,14 +95,14 @@
       </ul>
     </LegalSection>
 
-    <LegalSection id="contato" :number="9" title="Contato" :icon="Mail">
+    <LegalSection id="contato" :number="9" title="Contato">
       <LegalCallout variant="brand" title="Encarregado de dados (DPO)">
         <p>{{ company.responsible }}: <a :href="`mailto:${company.email}`">{{ company.email }}</a></p>
         <p>Respondemos em até 15 dias.</p>
       </LegalCallout>
     </LegalSection>
 
-    <LegalSection id="alteracoes" :number="10" title="Alterações desta política" :icon="RefreshCw">
+    <LegalSection id="alteracoes" :number="10" title="Alterações desta política">
       <p>
         Esta política pode mudar quando houver novas funcionalidades ou mudanças na lei. A data no topo indica a última atualização. Mudanças relevantes serão avisadas na plataforma.
       </p>
@@ -111,9 +111,6 @@
 </template>
 
 <script setup lang="ts">
-import {
-  Building, Clock, Cookie, Database, Camera, Lock, Mail, RefreshCw, Share2, UserCheck,
-} from '@lucide/vue'
 import LegalLayout from '@/components/legal/LegalLayout.vue'
 import LegalSection from '@/components/legal/LegalSection.vue'
 import LegalCallout from '@/components/legal/LegalCallout.vue'
