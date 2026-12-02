@@ -46,7 +46,7 @@ export function useMedia() {
       if (coverOnly.length > 0) {
         const names = coverOnly.map(m => `'${m.alias}'`).join(', ')
         showToast(
-          `${names} só ${coverOnly.length === 1 ? 'serve' : 'servem'} de capa do Reels: no feed, a proporção precisa ficar entre 4:5 e 1,91:1.`,
+          `${names} só ${coverOnly.length === 1 ? 'serve' : 'servem'} de capa do Reels: no feed, a proporção precisa ficar entre 9:16 (vertical) e 1,91:1 (horizontal).`,
           'warning'
         )
       }
