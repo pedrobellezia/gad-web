@@ -14,6 +14,15 @@ const designers = ref<AgencyMember[]>([])
 const linkedAgency = ref<AgencyPublic | null>(null)
 const isLoading = ref<boolean>(false)
 
+// Ao sair da conta: agência e membros da conta anterior não aparecem para a próxima
+export function clearAgencyMembersState() {
+  tokens.value = []
+  clients.value = []
+  writers.value = []
+  designers.value = []
+  linkedAgency.value = null
+}
+
 export function useAgencyMembers() {
   const { showToast } = useToast()
 

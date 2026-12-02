@@ -180,7 +180,7 @@ const props = defineProps<{
 const emit = defineEmits<{ back: [] }>()
 
 const { currentUser, userAvatarUrl } = useAuth()
-const { comments, fetchComments, addComment, removeComment, updateStatus, deletePost, replacePost } = usePosts()
+const { addComment, removeComment, updateStatus, deletePost, replacePost } = usePosts()
 const { openApprovalModal, openEditPostModal } = useModals()
 const { confirmDialog } = useDialog()
 const { showToast } = useToast()
@@ -305,17 +305,11 @@ function openPublish(post: PostItem, mode: 'now' | 'schedule') {
   publishTarget.value = post
 }
 
-// Comentários: a lista completa vem de GET /posts/{id}/comments; até chegar, usa a que veio no post
-const commentsLoadedFor = ref<string | null>(null)
-watch(() => props.post.id, (id) => {
-  commentsLoadedFor.value = null
-  fetchComments(id).then(() => { commentsLoadedFor.value = id }).catch(() => {})
-}, { immediate: true })
-
-const shownComments = computed<CommentItem[]>(() => {
-  const list = commentsLoadedFor.value === props.post.id ? comments.value : props.post.comments
-  return [...list].sort((a, b) => (a.created_at < b.created_at ? 1 : -1))
-})
+// Comentários do próprio post (com autor, API v1.7.1+): a lista se atualiza com o post
+// (comentar, pedido de alteração e a atualização automática do painel)
+const shownComments = computed<CommentItem[]>(() =>
+  [...props.post.comments].sort((a, b) => (a.created_at < b.created_at ? 1 : -1))
+)
 
 // Baixa (uma vez, via cache) a foto de perfil de cada autor
 watch(shownComments, (list) => {

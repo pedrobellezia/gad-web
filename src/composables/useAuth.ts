@@ -5,6 +5,9 @@ import { meApi } from '@/api/me'
 import type { User, ProfileResponse, UserType } from '@/types/api'
 import { useToast } from './useToast'
 import { useMediaCache } from './useMediaCache'
+import { clearPostsState } from './usePosts'
+import { clearMediaState } from './useMedia'
+import { clearAgencyMembersState } from './useAgencyMembers'
 
 const token = ref<string | null>(localStorage.getItem('gad_token'))
 const currentUser = ref<User | null>(null)
@@ -103,6 +106,9 @@ export function useAuth() {
       userAvatarUrl.value = ''
     }
     useMediaCache().clearMediaCache()
+    clearPostsState()
+    clearMediaState()
+    clearAgencyMembersState()
     localStorage.removeItem('gad_token')
     localStorage.removeItem('gad_role')
     if (showMessage) {

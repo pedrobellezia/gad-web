@@ -27,6 +27,15 @@ const statusLabels: Record<PostStatus, string> = {
   published: 'publicado'
 }
 
+// Ao sair da conta: nada da conta anterior aparece para a próxima que entrar
+export function clearPostsState() {
+  posts.value = []
+  currentPost.value = null
+  comments.value = []
+  activeFilter.value = 'all'
+  postsLoaded.value = false
+}
+
 export function usePosts() {
   const { showToast } = useToast()
 

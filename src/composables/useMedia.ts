@@ -7,6 +7,11 @@ import { isCoverOnly } from '@/utils/mediaUse'
 const medias = ref<MediaItem[]>([])
 const isLoading = ref<boolean>(false)
 
+// Ao sair da conta: a biblioteca da conta anterior não aparece para a próxima
+export function clearMediaState() {
+  medias.value = []
+}
+
 export function useMedia() {
   const { showToast } = useToast()
 
