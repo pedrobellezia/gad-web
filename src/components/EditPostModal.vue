@@ -16,6 +16,10 @@
         <span><strong>Atenção:</strong> Este post já está aprovado. Qualquer alteração fará o post voltar automaticamente para <strong>Revisão</strong>!</span>
       </div>
 
+      <div v-else-if="selectedPostForEdit.status === 'changes_requested'" class="mb-4 border-l-2 border-orange-500 pl-3 py-0.5 text-sm text-surface-700 dark:text-surface-200">
+        O post continua em <strong>Alteração solicitada</strong> enquanto você edita. Quando terminar, use <strong>Reenviar para revisão</strong> no card do post. Se tirar todas as mídias, ele volta para rascunho.
+      </div>
+
       <form @submit.prevent="handleSubmit" class="space-y-4">
         <PostFormatPicker v-model="formatModel" :disabled="selectedPostForEdit.status !== 'draft'" />
 

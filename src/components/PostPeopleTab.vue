@@ -155,6 +155,7 @@ const changeClientHint = computed(() => {
   if (!props.post.client_id) return ''
   if (props.post.status === 'approved') return 'O post volta para revisão e o novo cliente precisa aprová-lo. O cliente atual deixa de vê-lo.'
   if (props.post.status === 'review') return 'O novo cliente passa a revisar o post. O cliente atual deixa de vê-lo.'
+  if (props.post.status === 'changes_requested') return 'O pedido de alteração era do cliente atual: o post volta para revisão e o novo cliente avalia do zero. O cliente atual deixa de vê-lo.'
   return ''
 })
 
@@ -188,8 +189,9 @@ async function remove(key: RoleKey) {
   let message: string
   if (key === 'writer') {
     message = `${name} deixa de ser o redator deste post. Até um novo redator ser adicionado, só a agência poderá editá-lo.`
-  } else if (props.post.status === 'review' || props.post.status === 'approved') {
-    message = `${name} deixa de ser o cliente deste post e não poderá mais vê-lo. O post volta para rascunho, porque não pode ficar em ${props.post.status === 'review' ? 'revisão' : 'aprovado'} sem cliente.`
+  } else if (['review', 'approved', 'changes_requested'].includes(props.post.status)) {
+    const statusName = props.post.status === 'review' ? 'revisão' : props.post.status === 'approved' ? 'aprovado' : 'alteração solicitada'
+    message = `${name} deixa de ser o cliente deste post e não poderá mais vê-lo. O post volta para rascunho, porque não pode ficar em ${statusName} sem cliente.`
   } else {
     message = `${name} deixa de ser o cliente deste post. Será preciso adicionar um cliente antes de enviá-lo para revisão.`
   }

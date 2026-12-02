@@ -21,6 +21,7 @@ const LABELS: Record<string, AuditMeta> = {
   'post:update': { label: 'Post editado', colorClass: COLORS.blue },
   'post:delete': { label: 'Post excluído', colorClass: COLORS.rose },
   'post:status_change': { label: 'Status alterado', colorClass: COLORS.amber },
+  'post:changes_requested': { label: 'Alteração solicitada', colorClass: 'bg-orange-50 dark:bg-orange-500/15 text-orange-700 dark:text-orange-300 border-orange-200 dark:border-orange-500/30' },
   'post:author_add': { label: 'Redator atribuído', colorClass: COLORS.indigo },
   'post:author_remove': { label: 'Redator removido', colorClass: COLORS.neutral },
   'post:recipient_remove': { label: 'Cliente removido', colorClass: COLORS.neutral },
