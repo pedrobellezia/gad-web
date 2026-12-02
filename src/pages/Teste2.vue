@@ -59,11 +59,10 @@
                 <Clapperboard class="w-3 h-3" />Reels
               </span>
             </div>
-            <div class="mt-3 space-y-1">
-              <StatusBadge :status="post.status" />
+            <div class="mt-3 space-y-0.5">
               <h2 class="text-[15px] font-semibold leading-snug text-surface-900 dark:text-surface-50 line-clamp-2 group-hover:underline underline-offset-2">{{ post.title }}</h2>
               <p class="text-sm text-surface-600 dark:text-surface-400 truncate">{{ role === 'client' ? `por ${post.writer}` : post.client }}</p>
-              <p v-if="post.scheduledFor && post.status === 'scheduled'" class="text-sm font-semibold text-brand-700 dark:text-brand-300">{{ post.scheduledFor }}</p>
+              <p :class="['text-sm font-semibold', statusLine(post).cls]">{{ statusLine(post).text }}</p>
               <p v-if="lastComment(post)" class="text-xs text-surface-500 dark:text-surface-400 line-clamp-1">
                 <strong class="font-semibold text-surface-700 dark:text-surface-200">{{ lastComment(post)!.author }}:</strong> {{ lastComment(post)!.text }}
               </p>
@@ -114,8 +113,8 @@
         <!-- Caixa de decisão, como a caixa de compra de uma loja -->
         <aside class="lg:col-span-5">
           <div class="lg:sticky lg:top-6 rounded-xl border border-surface-200 dark:border-surface-800 p-5 sm:p-6">
-            <StatusBadge :status="openPost.status" />
-            <h1 class="mt-3 font-display text-2xl sm:text-3xl font-bold tracking-tight leading-tight text-surface-900 dark:text-surface-50">{{ openPost.title }}</h1>
+            <p :class="['text-sm font-semibold', statusLine(openPost).cls]">{{ statusLine(openPost).text }}</p>
+            <h1 class="mt-2 font-display text-2xl sm:text-3xl font-bold tracking-tight leading-tight text-surface-900 dark:text-surface-50">{{ openPost.title }}</h1>
             <p class="mt-1 text-sm text-surface-600 dark:text-surface-400">{{ openPost.format === 'reels' ? 'Reels' : openPost.slides.length > 1 ? `Carrossel com ${openPost.slides.length} mídias` : 'Post de imagem' }}</p>
 
             <dl class="mt-5 grid grid-cols-2 gap-4 text-sm">
@@ -134,11 +133,6 @@
                 </dd>
               </div>
             </dl>
-
-            <p v-if="openPost.scheduledFor && openPost.status === 'scheduled'" class="mt-5 text-sm">
-              <span class="text-surface-500 dark:text-surface-400">Sai no Instagram em</span>
-              <strong class="block text-base text-surface-900 dark:text-surface-50">{{ openPost.scheduledFor }}</strong>
-            </p>
 
             <!-- Ações de cada perfil -->
             <div class="mt-6 space-y-2.5">
@@ -214,8 +208,8 @@
               <div class="aspect-square rounded-lg overflow-hidden border border-surface-200 dark:border-surface-800 text-[14px]">
                 <MockPostArt :brand="post.client" :headline="post.slides[0].headline" :tone="post.slides[0].tone" :slides="post.slides.length" />
               </div>
-              <StatusBadge :status="post.status" class="mt-2" />
-              <p class="mt-1 text-sm font-semibold text-surface-900 dark:text-surface-50 line-clamp-2 group-hover:underline underline-offset-2">{{ post.title }}</p>
+              <p class="mt-2 text-sm font-semibold text-surface-900 dark:text-surface-50 line-clamp-2 group-hover:underline underline-offset-2">{{ post.title }}</p>
+              <p :class="['text-xs font-semibold', statusLine(post).cls]">{{ statusLine(post).text }}</p>
             </a>
           </li>
         </ul>
@@ -237,7 +231,6 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import DashboardShell from '@/components/DashboardShell.vue'
-import StatusBadge from '@/components/StatusBadge.vue'
 import PostStatusSummary from '@/components/PostStatusSummary.vue'
 import MockPostArt from '@/components/landing/MockPostArt.vue'
 import { fieldInputClass } from '@/components/auth/fieldClass'
@@ -394,14 +387,43 @@ function initials(name: string) {
   return name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase()
 }
 
+// Status escrito como frase, do ponto de vista de quem vê, só com cor no texto (sem selo)
+const STATUS_COLORS = {
+  wait: 'text-amber-700 dark:text-amber-300',
+  change: 'text-orange-700 dark:text-orange-300',
+  ok: 'text-emerald-700 dark:text-mint-300',
+  brand: 'text-brand-700 dark:text-brand-300',
+  bad: 'text-red-700 dark:text-red-400',
+  muted: 'text-surface-500 dark:text-surface-400'
+}
+function statusLine(post: MockPost): { text: string; cls: string } {
+  const isClient = role.value === 'client'
+  switch (post.status) {
+    case 'draft': return { text: 'Rascunho', cls: STATUS_COLORS.muted }
+    case 'review': return isClient
+      ? { text: 'Esperando sua aprovação', cls: STATUS_COLORS.wait }
+      : { text: 'Com o cliente para aprovar', cls: STATUS_COLORS.wait }
+    case 'changes_requested': return isClient
+      ? { text: 'Você pediu alteração', cls: STATUS_COLORS.change }
+      : { text: 'Cliente pediu alteração', cls: STATUS_COLORS.change }
+    case 'approved': return isClient
+      ? { text: 'Aprovado por você', cls: STATUS_COLORS.ok }
+      : { text: 'Aprovado, falta publicar', cls: STATUS_COLORS.ok }
+    case 'scheduled': return { text: `Sai ${post.scheduledFor ?? 'em breve'}`, cls: STATUS_COLORS.brand }
+    case 'published': return { text: 'Publicado no Instagram', cls: STATUS_COLORS.ok }
+    case 'denied': return { text: 'Reprovado', cls: STATUS_COLORS.bad }
+    default: return { text: post.status, cls: STATUS_COLORS.muted }
+  }
+}
+
 function statusHint(post: MockPost): string {
   switch (post.status) {
-    case 'review': return 'Esperando a aprovação do cliente.'
+    case 'review': return 'O cliente ainda não decidiu.'
     case 'changes_requested': return role.value === 'client' ? 'A equipe está ajustando este post.' : ''
-    case 'approved': return 'Aprovado. A equipe vai publicar ou agendar.'
-    case 'scheduled': return 'Agendado no Instagram.'
-    case 'published': return 'Publicado no Instagram.'
-    case 'denied': return 'Reprovado pelo cliente.'
+    case 'approved': return 'A equipe vai publicar ou agendar.'
+    case 'scheduled': return 'Agendado no Instagram. Ele sai sozinho no horário.'
+    case 'published': return ''
+    case 'denied': return ''
     default: return ''
   }
 }
