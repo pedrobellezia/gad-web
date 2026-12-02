@@ -1,9 +1,21 @@
 <template>
   <!-- Card de post do cliente: mídias em carrossel, redator, legenda, último comentário e as decisões (ou o status) -->
-  <article class="grid md:grid-cols-[minmax(0,22rem)_1fr] gap-0 md:gap-6 rounded-xl border border-surface-200 dark:border-surface-800 bg-white dark:bg-surface-800/40 overflow-hidden">
-    <PostMediaCarousel :title="post.title" :medias="post.medias" :format="post.format" :cover-media="post.cover_media" />
+  <!-- Em "Esperando ajustes" com legenda longa, o texto vem primeiro e as mídias por último, embaixo -->
+  <article
+    :class="[
+      'grid rounded-xl border border-surface-200 dark:border-surface-800 bg-white dark:bg-surface-800/40 overflow-hidden',
+      stacked ? '' : 'md:grid-cols-[minmax(0,22rem)_1fr] md:gap-6'
+    ]"
+  >
+    <PostMediaCarousel
+      :class="stacked ? 'order-last w-full sm:max-w-sm sm:mx-5 sm:mb-5 sm:rounded-lg' : ''"
+      :title="post.title"
+      :medias="post.medias"
+      :format="post.format"
+      :cover-media="post.cover_media"
+    />
 
-    <div class="flex flex-col p-4 sm:p-5 md:pl-0">
+    <div :class="['flex flex-col p-4 sm:p-5', stacked ? '' : 'md:pl-0']">
       <UserChip
         v-if="post.writer !== undefined"
         :user="post.writer"
@@ -43,12 +55,22 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import PostMediaCarousel from './PostMediaCarousel.vue'
 import UserChip from './UserChip.vue'
 import PostLastComment from './PostLastComment.vue'
 import type { PostItem } from '@/types/api'
 
-defineProps<{ post: PostItem }>()
+const props = defineProps<{ post: PostItem }>()
+
+// Legenda longa: mais de ~300 caracteres ou mais de 6 linhas
+const LONG_TEXT_CHARS = 300
+const LONG_TEXT_LINES = 6
+const stacked = computed(() => {
+  if (props.post.status === 'review') return false
+  const text = props.post.content ?? ''
+  return text.length > LONG_TEXT_CHARS || text.split('\n').length > LONG_TEXT_LINES
+})
 const emit = defineEmits<{
   open: [post: PostItem]
   approve: [post: PostItem]
