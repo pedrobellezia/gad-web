@@ -39,7 +39,17 @@
           @open="openPostDetailModal"
           @approve="openApprovalModal($event, 'approve')"
           @deny="openApprovalModal($event, 'deny')"
+          @request-changes="openApprovalModal($event, 'request_changes')"
         />
+      </div>
+
+      <!-- Pedidos de alteração em andamento: a equipe está ajustando -->
+      <div v-if="changesRequestedPosts.length > 0" class="mt-14 pt-10 border-t border-surface-200 dark:border-surface-800">
+        <h2 class="font-display text-lg font-bold text-surface-900 dark:text-surface-50">Esperando a equipe ajustar</h2>
+        <p class="mt-1 mb-6 text-sm text-surface-600 dark:text-surface-400">Você pediu alteração nestes posts. Quando a equipe reenviar, eles voltam para cima para você aprovar.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
+          <PostCard v-for="post in changesRequestedPosts" :key="post.id" :post="post" @open="openPostDetailModal" />
+        </div>
       </div>
     </section>
 
@@ -164,6 +174,9 @@ const pendingReviewPosts = computed(() => {
 
 const pendingReviewCount = computed(() => pendingReviewPosts.value.length)
 
+// O cliente continua vendo o post e pode comentar, mas só decide de novo quando a equipe reenviar
+const changesRequestedPosts = computed(() => posts.value.filter(p => p.status === 'changes_requested'))
+
 const navItems = computed(() => [
   { key: 'posts' as const, label: 'Para aprovar', shortLabel: 'Aprovar', icon: CheckSquare, badge: pendingReviewCount.value },
   { key: 'history' as const, label: 'Histórico', icon: History },
@@ -172,7 +185,7 @@ const navItems = computed(() => [
 ])
 
 const historyPosts = computed(() => {
-  return posts.value.filter(p => p.status !== 'review' && p.status !== 'draft')
+  return posts.value.filter(p => !['review', 'draft', 'changes_requested'].includes(p.status))
 })
 
 onMounted(async () => {

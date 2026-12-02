@@ -26,6 +26,8 @@ const badgeClasses = computed(() => {
     case 'revisao':
     case 'pending':
       return 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300'
+    case 'changes_requested':
+      return 'bg-orange-100 text-orange-800 dark:bg-orange-500/15 dark:text-orange-300'
     case 'denied':
     case 'rejeitado':
     case 'reprovado':
@@ -54,6 +56,8 @@ const badgeText = computed(() => {
     case 'revisao':
     case 'pending':
       return 'Revisão'
+    case 'changes_requested':
+      return 'Alteração solicitada'
     case 'denied':
     case 'rejeitado':
     case 'reprovado':

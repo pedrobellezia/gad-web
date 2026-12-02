@@ -16,7 +16,8 @@ const selectedPostForDetail = ref<PostItem | null>(null)
 const selectedPostForApproval = ref<PostItem | null>(null)
 const selectedMediaForEdit = ref<MediaItem | null>(null)
 const selectedMediaForDetail = ref<MediaItem | null>(null)
-const currentApprovalAction = ref<'approve' | 'deny'>('approve')
+export type ApprovalAction = 'approve' | 'deny' | 'request_changes'
+const currentApprovalAction = ref<ApprovalAction>('approve')
 
 // Dados iniciais do modal de criação (ex.: duplicar um post como rascunho)
 export interface CreatePostPrefill {
@@ -47,7 +48,7 @@ export function useModals() {
     editPostModalOpen.value = false
   }
 
-  function openApprovalModal(post: PostItem, action: 'approve' | 'deny') {
+  function openApprovalModal(post: PostItem, action: ApprovalAction) {
     selectedPostForApproval.value = post
     currentApprovalAction.value = action
     approvalModalOpen.value = true

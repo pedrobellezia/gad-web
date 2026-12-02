@@ -60,11 +60,11 @@
                 <Copy class="w-3.5 h-3.5" />Duplicar como rascunho
               </button>
               <button
-                v-else-if="post.status === 'draft'"
+                v-else-if="post.status === 'draft' || post.status === 'changes_requested'"
                 @click="sendToReview(post)"
                 class="btn-primary flex-1 px-3 py-1.5 rounded-lg text-xs font-semibold"
               >
-                Enviar para revisão
+                {{ post.status === 'changes_requested' ? 'Reenviar para revisão' : 'Enviar para revisão' }}
               </button>
               <span v-else-if="post.status === 'review'" class="flex-1 text-xs text-surface-500 dark:text-surface-400">Aguardando o cliente</span>
               <PostPublishActions v-else :post="post" @publish="openPublish" />

@@ -1,6 +1,6 @@
 <template>
   <article
-    class="bg-surface-50 dark:bg-surface-800/85 rounded-xl border border-surface-200 dark:border-surface-700/80 overflow-hidden flex flex-col hover:border-brand-300 dark:hover:border-brand-500/40 hover:shadow-card-hover transition cursor-pointer"
+    class="bg-surface-50 dark:bg-surface-800/85 rounded-xl border border-surface-200 dark:border-surface-700/80 overflow-hidden flex flex-col hover:border-brand-300 dark:hover:border-brand-500/40 transition-colors cursor-pointer"
     @click="emit('open', post)"
   >
     <!-- Quem está ligado ao post: cliente à esquerda, redator espelhado à direita -->
@@ -27,32 +27,9 @@
       />
     </div>
 
-    <!-- Primeira mídia do post -->
-    <div class="relative aspect-square bg-surface-200/70 dark:bg-surface-900 overflow-hidden">
-      <MediaImage
-        v-if="coverMedia"
-        :media-id="coverMedia.id"
-        :alt="coverMedia.alias"
-        :video="coverMedia.media_type === 'video'"
-      />
-      <div v-else class="w-full h-full flex flex-col items-center justify-center text-surface-400 dark:text-surface-500">
-        <ImageOff class="w-10 h-10 mb-1" />
-        <span class="text-xs">Sem mídia</span>
-      </div>
-
-      <span
-        v-if="post.format === 'reels'"
-        class="absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-950/70 text-surface-50 text-[11px] font-semibold"
-      >
-        <Clapperboard class="w-3 h-3" />Reels
-      </span>
-      <span
-        v-else-if="post.medias.length > 1"
-        class="absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-950/70 text-surface-50 text-[11px] font-semibold"
-        :title="`${post.medias.length} mídias`"
-      >
-        <Layers class="w-3 h-3" />{{ post.medias.length }}
-      </span>
+    <!-- Mídias do post em carrossel (navegar não abre os detalhes) -->
+    <div @click.stop>
+      <PostMediaCarousel :title="post.title" :medias="post.medias" :format="post.format" :cover-media="post.cover_media" />
     </div>
 
     <div class="p-4 flex-1 flex flex-col gap-2">
@@ -61,6 +38,11 @@
         <StatusBadge :status="post.status" class="shrink-0" />
       </div>
       <p class="text-xs text-surface-600 dark:text-surface-300 line-clamp-3 whitespace-pre-line">{{ post.content }}</p>
+      <!-- Pedido de alteração do cliente: o comentário mais recente dele no post -->
+      <div v-if="changeRequest" class="border-l-2 border-orange-500 pl-3 py-0.5">
+        <p class="text-[11px] font-semibold text-orange-700 dark:text-orange-300">Pedido do cliente</p>
+        <p class="text-xs text-surface-700 dark:text-surface-200 line-clamp-3 whitespace-pre-line">{{ changeRequest.content }}</p>
+      </div>
       <p
         v-if="post.comments.length > 0"
         class="inline-flex items-center gap-1 text-[11px] text-surface-500 dark:text-surface-400"
@@ -79,10 +61,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import StatusBadge from './StatusBadge.vue'
-import MediaImage from './MediaImage.vue'
+import PostMediaCarousel from './PostMediaCarousel.vue'
 import UserChip from './UserChip.vue'
 import type { PostItem } from '@/types/api'
-import { Clapperboard, ImageOff, Layers, MessageCircle } from '@lucide/vue'
+import { MessageCircle } from '@lucide/vue'
 
 const props = defineProps<{ post: PostItem }>()
 const emit = defineEmits<{ open: [post: PostItem] }>()
@@ -93,10 +75,11 @@ function emptyText(recorded: string | null | undefined, fallback: string): strin
   return recorded ? `${recorded} (não vinculado)` : fallback
 }
 
-const coverMedia = computed(() => {
-  // Reels com capa: mostra a capa, como no grid do Instagram
-  if (props.post.format === 'reels' && props.post.cover_media) return props.post.cover_media
-  if (props.post.medias.length === 0) return null
-  return [...props.post.medias].sort((a, b) => a.position - b.position)[0].media
+// Em "Alteração solicitada", o pedido é o comentário mais recente do cliente do post
+const changeRequest = computed(() => {
+  if (props.post.status !== 'changes_requested' || !props.post.client_id) return null
+  const fromClient = props.post.comments.filter(c => c.author_id === props.post.client_id)
+  if (fromClient.length === 0) return null
+  return fromClient.reduce((latest, c) => (c.created_at > latest.created_at ? c : latest))
 })
 </script>

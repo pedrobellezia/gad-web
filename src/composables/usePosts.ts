@@ -20,6 +20,7 @@ const statusLabels: Record<PostStatus, string> = {
   review: 'revisão',
   approved: 'aprovado',
   denied: 'reprovado',
+  changes_requested: 'alteração solicitada',
   scheduled: 'agendado',
   publishing: 'publicando',
   published: 'publicado'
@@ -131,6 +132,19 @@ export function usePosts() {
       return updated
     } catch (err: any) {
       showToast(err.message || 'Erro ao publicar', 'error')
+      throw err
+    }
+  }
+
+  // Cliente pede alteração: o comentário é obrigatório e vira um comentário normal do post
+  async function requestChanges(post: PostItem, comment: string) {
+    try {
+      const updated = await postsApi.requestChanges(post.id, post.version, comment)
+      replacePost(updated)
+      showToast('Pedido de alteração enviado para a equipe.', 'success')
+      return updated
+    } catch (err: any) {
+      showToast(err.message || 'Erro ao solicitar alteração', 'error')
       throw err
     }
   }
@@ -248,6 +262,7 @@ export function usePosts() {
     createPost,
     updatePost,
     updateStatus,
+    requestChanges,
     publishPost,
     cancelSchedule,
     updateWriter,

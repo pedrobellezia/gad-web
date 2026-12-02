@@ -42,6 +42,7 @@ const options: { value: FilterValue; label: string }[] = [
   { value: 'all', label: 'Todos' },
   { value: 'draft', label: 'Rascunho' },
   { value: 'review', label: 'Em revisão' },
+  { value: 'changes_requested', label: 'Alteração solicitada' },
   { value: 'approved', label: 'Aprovados' },
   { value: 'scheduled', label: 'Agendados' },
   { value: 'published', label: 'Publicados' },
@@ -56,6 +57,7 @@ function countOf(value: FilterValue): number {
 function countClass(value: FilterValue): string {
   const n = countOf(value)
   if (n > 0 && value === 'review') return 'text-amber-700 dark:text-amber-300'
+  if (n > 0 && value === 'changes_requested') return 'text-orange-700 dark:text-orange-300'
   if (n > 0 && value === 'approved') return 'text-mint-700 dark:text-mint-300'
   if (n > 0 && value === 'denied') return 'text-red-600 dark:text-red-400'
   return 'text-surface-400 dark:text-surface-500'

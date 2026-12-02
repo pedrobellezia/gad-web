@@ -112,7 +112,8 @@ export interface CommentItem {
   author?: UserSummary | null
 }
 
-export type PostStatus = 'draft' | 'review' | 'approved' | 'denied' | 'scheduled' | 'publishing' | 'published'
+// changes_requested: o cliente pediu alteração com um comentário (API v1.7.0+)
+export type PostStatus = 'draft' | 'review' | 'approved' | 'denied' | 'changes_requested' | 'scheduled' | 'publishing' | 'published'
 
 // Por que a última publicação no Instagram falhou (API v1.6.0+). O post segue Aprovado.
 export type PublishError = 'token' | 'not_connected' | 'media' | 'rate_limit' | 'uncertain' | 'unknown'

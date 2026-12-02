@@ -83,6 +83,14 @@ export const postsApi = {
     })
   },
 
+  // Só o cliente do post, com o post em revisão (API v1.7.0+)
+  requestChanges(postId: string, version: number, comment: string) {
+    return apiFetch<PostItem>(`/posts/${postId}/request-changes`, {
+      method: 'POST',
+      bodyData: { version, comment }
+    })
+  },
+
   updateWriter(postId: string, writerId: string | null, version: number) {
     return apiFetch<PostItem>(`/posts/${postId}/writer`, {
       method: 'PATCH',

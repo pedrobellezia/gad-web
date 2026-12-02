@@ -293,7 +293,7 @@ const publishNote = computed(() => {
   return ''
 })
 const canReturnToDraft = computed(() =>
-  selectedPostForDetail.value?.status === 'review' || selectedPostForDetail.value?.status === 'approved'
+  ['review', 'approved', 'changes_requested'].includes(selectedPostForDetail.value?.status ?? '')
 )
 
 async function handleReturnToDraft() {
@@ -301,7 +301,7 @@ async function handleReturnToDraft() {
   if (!post) return
   const ok = await confirmDialog({
     title: 'Voltar para rascunho',
-    message: `O post "${post.title}" sairá de ${post.status === 'review' ? 'revisão' : 'aprovado'} e voltará para rascunho.`,
+    message: `O post "${post.title}" sairá de ${post.status === 'review' ? 'revisão' : post.status === 'approved' ? 'aprovado' : 'alteração solicitada'} e voltará para rascunho.`,
     confirmLabel: 'Voltar para rascunho'
   })
   if (!ok) return
