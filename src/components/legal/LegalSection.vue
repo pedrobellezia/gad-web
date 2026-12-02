@@ -1,19 +1,25 @@
 <template>
-  <section :id="id" class="scroll-mt-24 pt-10 first:pt-0 border-t first:border-t-0 border-surface-200 dark:border-surface-800">
-    <h2 class="font-display flex items-baseline gap-3 text-xl md:text-2xl font-bold tracking-tight text-surface-900 dark:text-surface-50 mb-4">
-      <span class="tabular-nums text-brand-600 dark:text-brand-400">{{ number }}.</span>
-      <span>{{ title }}</span>
+  <section :id="id" class="scroll-mt-24">
+    <h2 class="font-display flex items-center gap-2.5 text-lg md:text-xl font-semibold text-surface-900 dark:text-surface-50 mb-3">
+      <span class="inline-flex items-center justify-center w-8 h-8 shrink-0 rounded-lg bg-brand-50 dark:bg-brand-500/15 text-brand-600 dark:text-brand-300 border border-brand-100 dark:border-brand-500/25">
+        <component :is="icon" v-if="icon" class="w-4 h-4" />
+        <span v-else class="text-xs font-bold">{{ number }}</span>
+      </span>
+      <span><span v-if="icon" class="text-surface-400 dark:text-surface-500 font-medium mr-1">{{ number }}.</span>{{ title }}</span>
     </h2>
-    <div class="space-y-4 text-surface-700 dark:text-surface-300 text-[15px] md:text-base leading-[1.7] [&_strong]:font-semibold [&_strong]:text-surface-900 dark:[&_strong]:text-surface-100 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:space-y-1.5 [&_li]:marker:text-surface-400 [&_a]:text-brand-700 dark:[&_a]:text-brand-300 [&_a]:underline [&_a]:underline-offset-2 [&_a]:decoration-brand-300 dark:[&_a]:decoration-brand-500/60 [&_a:hover]:decoration-current [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:bg-surface-200/70 dark:[&_code]:bg-surface-800 [&_code]:text-surface-900 dark:[&_code]:text-surface-100 [&_code]:text-[0.85em]">
+    <div class="space-y-3 text-surface-700 dark:text-surface-300 text-sm md:text-[15px] leading-relaxed [&_strong]:font-semibold [&_strong]:text-surface-900 dark:[&_strong]:text-surface-100 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:space-y-1.5 [&_a]:text-brand-600 dark:[&_a]:text-brand-400 [&_a]:font-medium [&_a:hover]:underline [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:bg-surface-200/70 dark:[&_code]:bg-surface-900 [&_code]:text-brand-700 dark:[&_code]:text-brand-300 [&_code]:text-xs">
       <slot />
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
+import type { Component } from 'vue'
+
 defineProps<{
   id: string
   number: number
   title: string
+  icon?: Component
 }>()
 </script>

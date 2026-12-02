@@ -4,13 +4,13 @@
     subtitle="As regras para usar o GAD, incluindo a publicação de conteúdo no Instagram em seu nome."
     :sections="sections"
   >
-    <LegalSection id="aceitacao" :number="1" title="Aceitação">
+    <LegalSection id="aceitacao" :number="1" title="Aceitação" :icon="Check">
       <p>
         Ao se cadastrar ou usar o <strong>{{ company.productName }}</strong> ("Plataforma"), disponível em <strong>{{ company.domain }}</strong>, você ("Usuário") declara que leu e concorda com estes Termos e com a <router-link to="/privacy">Política de Privacidade</router-link>. Se não concordar, não use a Plataforma.
       </p>
     </LegalSection>
 
-    <LegalSection id="servico" :number="2" title="O serviço">
+    <LegalSection id="servico" :number="2" title="O serviço" :icon="Layers">
       <p>O GAD é uma plataforma (SaaS) para agências digitais, seus clientes, redatores e designers. Ela oferece:</p>
       <ul>
         <li>criação de posts, redação de legendas e envio de mídias;</li>
@@ -21,7 +21,7 @@
       </ul>
     </LegalSection>
 
-    <LegalSection id="conta" :number="3" title="Conta e segurança">
+    <LegalSection id="conta" :number="3" title="Conta e segurança" :icon="Key">
       <p>
         Você deve informar dados verdadeiros e manter a senha em sigilo. Você é responsável pelo que for feito com a sua conta. Se suspeitar de acesso indevido, troque a senha imediatamente pelo painel.
       </p>
@@ -30,7 +30,7 @@
       </p>
     </LegalSection>
 
-    <LegalSection id="instagram" :number="4" title="Integração com o Instagram">
+    <LegalSection id="instagram" :number="4" title="Integração com o Instagram" :icon="Camera">
       <p>Ao conectar uma conta profissional do Instagram ao GAD, você:</p>
       <ul>
         <li>declara ser o titular da conta ou ter autorização dele para conectá-la;</li>
@@ -45,7 +45,7 @@
       </p>
     </LegalSection>
 
-    <LegalSection id="conteudo" :number="5" title="Conteúdo e propriedade intelectual">
+    <LegalSection id="conteudo" :number="5" title="Conteúdo e propriedade intelectual" :icon="PenLine">
       <p>
         <strong>Da Plataforma:</strong> o software, as interfaces, a marca e o código do GAD são protegidos pelas Leis nº 9.609/1998 e nº 9.610/1998.
       </p>
@@ -57,13 +57,13 @@
       </LegalCallout>
     </LegalSection>
 
-    <LegalSection id="vinculos" :number="6" title="Tokens e vínculos com a agência">
+    <LegalSection id="vinculos" :number="6" title="Tokens e vínculos com a agência" :icon="Users">
       <p>
         A agência gera tokens de convite para vincular clientes, redatores e designers. Ela é responsável por decidir quem recebe acesso e por desvincular quem não deve mais tê-lo. Os tokens expiram e podem ser bloqueados após tentativas erradas.
       </p>
     </LegalSection>
 
-    <LegalSection id="proibido" :number="7" title="O que é proibido">
+    <LegalSection id="proibido" :number="7" title="O que é proibido" :icon="Ban">
       <ul>
         <li>tentar violar a segurança, a autenticação ou o banco de dados do GAD;</li>
         <li>fazer engenharia reversa ou copiar a Plataforma;</li>
@@ -73,25 +73,25 @@
       </ul>
     </LegalSection>
 
-    <LegalSection id="disponibilidade" :number="8" title="Disponibilidade">
+    <LegalSection id="disponibilidade" :number="8" title="Disponibilidade" :icon="Server">
       <p>
         Buscamos manter a Plataforma sempre no ar, mas ela depende de provedores de nuvem, de internet e da Meta. Podem ocorrer instabilidades, manutenções e casos de força maior. O GAD não responde por prazos de postagem perdidos por indisponibilidade temporária.
       </p>
     </LegalSection>
 
-    <LegalSection id="encerramento" :number="9" title="Suspensão e encerramento">
+    <LegalSection id="encerramento" :number="9" title="Suspensão e encerramento" :icon="UserX">
       <p>
         Você pode desativar a sua conta a qualquer momento (veja <router-link to="/data-deletion">Exclusão de dados</router-link>). O GAD pode suspender ou encerrar contas que violem estes Termos ou a lei, ou que coloquem a Plataforma em risco.
       </p>
     </LegalSection>
 
-    <LegalSection id="alteracoes" :number="10" title="Alterações">
+    <LegalSection id="alteracoes" :number="10" title="Alterações" :icon="RefreshCw">
       <p>
         Estes Termos podem ser atualizados. A data no topo indica a versão vigente, e mudanças relevantes serão avisadas na Plataforma. Continuar usando o GAD depois da atualização significa concordar com a nova versão.
       </p>
     </LegalSection>
 
-    <LegalSection id="foro" :number="11" title="Lei aplicável e foro">
+    <LegalSection id="foro" :number="11" title="Lei aplicável e foro" :icon="Scale">
       <p>
         Estes Termos seguem as leis brasileiras, em especial o Marco Civil da Internet (Lei nº 12.965/2014), a LGPD (Lei nº 13.709/2018) e o Código de Defesa do Consumidor, quando aplicável. Fica eleito o foro da <strong>Comarca de {{ city }}</strong>, ressalvado o direito do consumidor de propor ação no seu domicílio.
       </p>
@@ -100,6 +100,7 @@
 </template>
 
 <script setup lang="ts">
+import { Ban, Camera, Check, Key, Layers, PenLine, RefreshCw, Scale, Server, Users, UserX } from '@lucide/vue'
 import LegalLayout from '@/components/legal/LegalLayout.vue'
 import LegalSection from '@/components/legal/LegalSection.vue'
 import LegalCallout from '@/components/legal/LegalCallout.vue'
