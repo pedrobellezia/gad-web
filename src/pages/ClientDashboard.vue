@@ -66,12 +66,13 @@
     </section>
 
     <!-- Instagram -->
-    <section v-else-if="currentSection === 'instagram'" class="max-w-2xl">
+    <section v-else-if="currentSection === 'instagram'">
       <PageHeader title="Instagram" description="A conta onde a agência publica os posts que você aprova." />
 
       <p v-if="instagramLoading && !instagramLoaded" class="text-sm text-surface-500 dark:text-surface-400">Carregando...</p>
+      <div v-else-if="instagramAccount" class="space-y-14">
       <InstagramProfile
-        v-else-if="instagramAccount"
+        class="max-w-2xl"
         :account="instagramAccount"
         :busy="instagramBusy"
         :refreshing="instagramRefreshing"
@@ -79,8 +80,13 @@
         @disconnect="handleInstagramDisconnect"
         @reconnect="handleInstagramConnect"
       />
-      <InstagramConnect v-else-if="isPremium" :busy="instagramBusy" @connect="handleInstagramConnect" />
-      <div v-else class="border-l-2 border-brand-500 pl-4">
+      <section v-if="user">
+        <h2 class="font-display text-xl font-bold text-surface-900 dark:text-surface-50 mb-5">Métricas</h2>
+        <ClientInsights :client-id="user.id" />
+      </section>
+      </div>
+      <InstagramConnect v-else-if="isPremium" class="max-w-2xl" :busy="instagramBusy" @connect="handleInstagramConnect" />
+      <div v-else class="max-w-2xl border-l-2 border-brand-500 pl-4">
         <h2 class="font-semibold text-surface-900 dark:text-surface-50">Disponível no plano premium</h2>
         <p class="mt-1 text-sm text-surface-600 dark:text-surface-300 leading-relaxed">
           Com o Instagram conectado, a agência publica no seu perfil os posts que você aprovar. Fale com a sua agência para ativar.
@@ -142,6 +148,7 @@ import LinkedAgencyOverview from '@/components/LinkedAgencyOverview.vue'
 import ApprovalModal from '@/components/ApprovalModal.vue'
 import { CheckSquare, History, Camera, User, RefreshCw } from '@lucide/vue'
 import InstagramProfile from '@/components/instagram/InstagramProfile.vue'
+import ClientInsights from '@/components/instagram/ClientInsights.vue'
 import InstagramConnect from '@/components/instagram/InstagramConnect.vue'
 import { instagramApi, startInstagramConnect } from '@/api/instagram'
 import type { InstagramAccount } from '@/types/api'

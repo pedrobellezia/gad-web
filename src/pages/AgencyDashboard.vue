@@ -124,6 +124,21 @@
       </div>
     </section>
 
+    <!-- Métricas do Instagram de cada cliente -->
+    <section v-if="currentSection === 'metrics'">
+      <PageHeader title="Métricas" description="Como os perfis dos clientes estão indo no Instagram." />
+      <p v-if="instagramClients.length === 0" class="py-16 text-center text-sm text-surface-500 dark:text-surface-400">
+        Nenhum cliente com o Instagram conectado.
+      </p>
+      <template v-else>
+        <label for="metrics-client" class="block text-sm font-semibold text-surface-900 dark:text-surface-50">Cliente</label>
+        <select id="metrics-client" v-model="metricsClientId" :class="[fieldInputClass, 'mt-1.5 mb-8 sm:max-w-sm']">
+          <option v-for="c in instagramClients" :key="c.id" :value="c.id">{{ c.user.name }} (@{{ c.instagram_username }})</option>
+        </select>
+        <ClientInsights v-if="metricsClientId" :client-id="metricsClientId" />
+      </template>
+    </section>
+
     <!-- Atividades -->
     <AgencyActivityFeed v-if="currentSection === 'activity'" />
     </PostRouteView>
@@ -139,7 +154,7 @@
 
 <script setup lang="ts">
 import { useDialog } from '@/composables/useDialog'
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import PostTile from '@/components/post/PostTile.vue'
 import PostRouteView from '@/components/post/PostRouteView.vue'
 import { useOpenPost } from '@/composables/useOpenPost'
@@ -151,6 +166,8 @@ import MediaDetailModal from '@/components/MediaDetailModal.vue'
 import MediaLibraryGrid from '@/components/MediaLibraryGrid.vue'
 import MemberGroupCard from '@/components/MemberGroupCard.vue'
 import InstagramClientModal from '@/components/instagram/InstagramClientModal.vue'
+import ClientInsights from '@/components/instagram/ClientInsights.vue'
+import { fieldInputClass } from '@/components/auth/fieldClass'
 import { useAuth } from '@/composables/useAuth'
 import { useDashboardSection } from '@/composables/useDashboardSection'
 import { usePosts } from '@/composables/usePosts'
@@ -166,16 +183,18 @@ import PostStatusSummary from '@/components/PostStatusSummary.vue'
 import { countByStatus } from '@/utils/postStatus'
 import {
   LayoutDashboard, Image, Users, Activity,
-  Plus, Edit, Trash2, Copy, UserMinus
+  Plus, Edit, Trash2, Copy, UserMinus,
+  BarChart3
 } from '@lucide/vue'
 
 const { confirmDialog } = useDialog()
-const currentSection = useDashboardSection(['overview', 'medias', 'members', 'activity'] as const, 'overview')
+const currentSection = useDashboardSection(['overview', 'medias', 'members', 'metrics', 'activity'] as const, 'overview')
 
 const navItems = [
   { key: 'overview' as const, label: 'Posts', icon: LayoutDashboard },
   { key: 'medias' as const, label: 'Biblioteca', icon: Image },
   { key: 'members' as const, label: 'Equipe', icon: Users },
+  { key: 'metrics' as const, label: 'Métricas', icon: BarChart3 },
   { key: 'activity' as const, label: 'Atividades', icon: Activity }
 ]
 
@@ -201,6 +220,13 @@ onMounted(async () => {
 })
 
 const statusCounts = computed(() => countByStatus(posts.value))
+
+// Métricas: só clientes com o Instagram conectado; o primeiro já vem escolhido
+const instagramClients = computed(() => clients.value.filter(c => c.instagram_username))
+const metricsClientId = ref('')
+watch(instagramClients, (list) => {
+  if (!list.some(c => c.id === metricsClientId.value)) metricsClientId.value = list[0]?.id ?? ''
+}, { immediate: true })
 
 
 // Gera um token na hora e já copia, para colar direto no convite

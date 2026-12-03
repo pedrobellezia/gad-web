@@ -177,3 +177,49 @@ export interface DetailsResponse {
   details: string
   errors?: any[] | null
 }
+
+// Métricas do Instagram (API v1.8.0+)
+export interface PostInstagramMetrics {
+  reach?: number
+  views?: number
+  likes?: number
+  comments?: number
+  saved?: number
+  shares?: number
+  // Só Reels, em milissegundos
+  ig_reels_avg_watch_time?: number
+}
+
+export interface PostInstagramInsights {
+  // null: o post foi apagado no Instagram
+  permalink: string | null
+  product_type: 'FEED' | 'REELS'
+  published_at: string | null
+  // null até a primeira leitura
+  metrics: PostInstagramMetrics | null
+  metrics_synced_at: string | null
+  removed_at: string | null
+  // false: a conta que publicou não está mais conectada (números congelados)
+  account_connected: boolean
+}
+
+export interface AccountDayMetrics {
+  reach: number
+  views: number
+  accounts_engaged: number
+  total_interactions: number
+  likes: number
+  comments: number
+  shares: number
+  saves: number
+}
+
+export interface ClientInsights {
+  username: string | null
+  followers_count: number | null
+  // Ordem crescente, até ontem; dia sem linha é lacuna, não 0
+  days: { day: string; metrics: AccountDayMetrics }[]
+  // Soma do período (alcance e contas engajadas não somam)
+  totals: { views: number; total_interactions: number; likes: number; comments: number; shares: number; saves: number }
+  posts: (PostInstagramInsights & { post_id: string; title: string })[]
+}

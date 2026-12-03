@@ -35,15 +35,6 @@
           </dl>
 
           <p v-if="publishNote" :class="['mt-5 text-sm', post.status === 'approved' && post.publish_error ? 'text-red-700 dark:text-red-400' : 'text-surface-600 dark:text-surface-300']">{{ publishNote }}</p>
-          <a
-            v-if="post.instagram_permalink"
-            :href="post.instagram_permalink"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-brand-700 dark:text-brand-300 underline underline-offset-2"
-          >
-            Ver no Instagram<ExternalLink class="w-3.5 h-3.5" />
-          </a>
 
           <!-- Ações principais de quem está vendo -->
           <div class="mt-6 space-y-2.5">
@@ -124,6 +115,8 @@
       </div>
 
       <div class="lg:col-span-5 space-y-12 min-w-0">
+        <PostInstagramStats v-if="post.status === 'published'" :post-id="post.id" :fallback-permalink="post.instagram_permalink" />
+
         <section v-if="isAgencyOwner">
           <h2 class="font-display text-xl font-bold text-surface-900 dark:text-surface-50 pb-3 border-b border-surface-200 dark:border-surface-800 mb-4">Redator e cliente</h2>
           <PostPeopleTab :post="post" @updated="replacePost" />
@@ -158,6 +151,7 @@ import PostPublishActions from '../PostPublishActions.vue'
 import PublishDialog from '../PublishDialog.vue'
 import PostPeopleTab from '../PostPeopleTab.vue'
 import AuditTimeline from '../AuditTimeline.vue'
+import PostInstagramStats from '../instagram/PostInstagramStats.vue'
 import { fieldInputClass } from '@/components/auth/fieldClass'
 import { useAuth } from '@/composables/useAuth'
 import { usePosts } from '@/composables/usePosts'
@@ -170,7 +164,7 @@ import { postStatusLine } from '@/utils/postStatusLine'
 import { PUBLISH_ERROR_MESSAGES, formatScheduled } from '@/utils/publish'
 import { POST_FORMAT_LABELS, formatIssue } from '@/utils/postFormat'
 import type { CommentItem, PostItem } from '@/types/api'
-import { ChevronRight, ExternalLink } from '@lucide/vue'
+import { ChevronRight } from '@lucide/vue'
 
 const props = defineProps<{
   post: PostItem

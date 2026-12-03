@@ -1,5 +1,5 @@
 import { apiFetch } from './client'
-import type { DetailsResponse, InstagramAccount } from '@/types/api'
+import type { DetailsResponse, InstagramAccount, ClientInsights, PostInstagramInsights } from '@/types/api'
 
 export const instagramApi = {
   getAuthorizeUrl() {
@@ -27,6 +27,16 @@ export const instagramApi = {
 
   getForClient(clientId: string) {
     return apiFetch<InstagramAccount | null>(`/instagram/clients/${clientId}`)
+  },
+
+  // Métricas da conta no período (7, 30 ou 90 dias) e dos posts publicados pelo GAD
+  getClientInsights(clientId: string, days: 7 | 30 | 90) {
+    return apiFetch<ClientInsights>(`/instagram/clients/${clientId}/insights`, { params: { days } })
+  },
+
+  // Números de um post publicado pelo GAD (404 se não foi publicado por aqui)
+  getPostInsights(postId: string) {
+    return apiFetch<PostInstagramInsights>(`/posts/${postId}/instagram`)
   }
 }
 
