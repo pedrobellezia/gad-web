@@ -34,7 +34,7 @@
             </div>
           </dl>
 
-          <p v-if="publishNote" :class="['mt-5 text-sm', post.publish_error ? 'text-red-700 dark:text-red-400' : 'text-surface-600 dark:text-surface-300']">{{ publishNote }}</p>
+          <p v-if="publishNote" :class="['mt-5 text-sm', post.status === 'approved' && post.publish_error ? 'text-red-700 dark:text-red-400' : 'text-surface-600 dark:text-surface-300']">{{ publishNote }}</p>
           <a
             v-if="post.instagram_permalink"
             :href="post.instagram_permalink"

@@ -116,7 +116,7 @@ export interface CommentItem {
 export type PostStatus = 'draft' | 'review' | 'approved' | 'denied' | 'changes_requested' | 'scheduled' | 'publishing' | 'published'
 
 // Por que a última publicação no Instagram falhou (API v1.6.0+). O post segue Aprovado.
-export type PublishError = 'token' | 'not_connected' | 'media' | 'rate_limit' | 'uncertain' | 'unknown'
+export type PublishError = 'token' | 'not_connected' | 'media' | 'rate_limit' | 'blocked' | 'uncertain' | 'unknown'
 
 // Formato de publicação no Instagram (API v1.2.0+): define quais mídias o post aceita
 export type PostFormat = 'feed' | 'reels'

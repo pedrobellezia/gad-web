@@ -5,7 +5,8 @@ export const PUBLISH_ERROR_MESSAGES: Record<PublishError, string> = {
   token: 'A conexão com o Instagram do cliente expirou. Peça para ele reconectar.',
   not_connected: 'O cliente não está com o Instagram conectado.',
   media: 'O Instagram recusou uma das mídias. Confira o arquivo e tente de novo.',
-  rate_limit: 'O limite de publicações do Instagram foi atingido. Tente de novo mais tarde.',
+  rate_limit: 'O Instagram limitou as publicações desta conta por agora. Tente de novo mais tarde.',
+  blocked: 'O Instagram bloqueou temporariamente esta ação na conta do cliente. Tente de novo mais tarde.',
   uncertain: 'Não foi possível confirmar a publicação. Confira no Instagram antes de tentar de novo.',
   unknown: 'Não foi possível publicar no Instagram. Tente de novo.'
 }
